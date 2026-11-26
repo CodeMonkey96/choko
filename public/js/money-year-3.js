@@ -618,11 +618,25 @@ function badgeList(nw,avgH,stars){
 }
 
 /* ---------- save / resume / snapshot ---------- */
-const SAVE_KEY='moneymoves_year_save_v2', RUNS_KEY='moneymoves_year_runs_v2';
+const OLD_SAVE_KEY='moneymoves_year_save_v2', RUNS_KEY='moneymoves_year_runs_v2';
+/* each learner has their own saved year on a shared device */
+function me(){ try{ return (window.FinLitProfile&&FinLitProfile.get())||null; }catch(e){ return null; } }
+function saveKey(){ const p=me(); return OLD_SAVE_KEY+':'+((p&&p.id)||'anon'); }
+/* a year saved by the previous version (one per device) goes to the learner whose name and class it carries */
+function adoptOldSave(){
+  try{
+    const v=localStorage.getItem(OLD_SAVE_KEY), p=me(); if(!v||!p) return;
+    const o=JSON.parse(v), same=(a,b)=>String(a||'').trim().toLowerCase()===String(b||'').trim().toLowerCase();
+    if(o && same(o.name,p.name) && (!o.classCode||same(o.classCode,p.code))){
+      if(!localStorage.getItem(saveKey())) localStorage.setItem(saveKey(),v);
+      localStorage.removeItem(OLD_SAVE_KEY);
+    }
+  }catch(e){}
+}
 function snapshot(){const c=Object.assign({},S);c.snap=null;return JSON.stringify(c);}
-function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
-function loadSave(){try{const c=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');return c&&c.v===2?c:null;}catch(e){return null;}}
-function clearSave(){try{localStorage.removeItem(SAVE_KEY);}catch(e){}}
+function save(){try{localStorage.setItem(saveKey(),JSON.stringify(S));}catch(e){}}
+function loadSave(){adoptOldSave();try{const c=JSON.parse(localStorage.getItem(saveKey())||'null');return c&&c.v===2?c:null;}catch(e){return null;}}
+function clearSave(){try{localStorage.removeItem(saveKey());}catch(e){}}
 function loadRuns(){try{return JSON.parse(localStorage.getItem(RUNS_KEY)||'[]');}catch(e){return [];}}
 function saveRun(r){try{const a=loadRuns();a.push(r);localStorage.setItem(RUNS_KEY,JSON.stringify(a));}catch(e){}}
 
@@ -841,28 +855,6 @@ board(){
     ${cats.map(c=>`<div class="cat"><h3>${c[1]} ${c[2]}</h3><ol>${(B.cats[c[0]]||[]).map(r=>`<li class="${r.name.toLowerCase()===S.name.toLowerCase()?'me':''}"><span>${esc(r.name||'—')}</span><span>${c[3](r.v)}</span></li>`).join('')||'<li class="muted">No players yet</li>'}</ol></div>`).join('')}
     <p class="muted small">Different ways to win: you don't need the most money to top a board.</p></section>
   <button class="btn ghost block" id="boardBack">← Back</button>`;
-},
-dash(){
-  const all=loadRuns(); const classes=[...new Set(all.map(r=>r.classCode).filter(Boolean))].sort();
-  const runs=S.dashClass?all.filter(r=>r.classCode===S.dashClass):all;
-  const n=runs.length, avg=f=>n?runs.reduce((a,r)=>a+(f(r)||0),0)/n:0, share=f=>n?Math.round(runs.filter(f).length/n*100):0;
-  return `<section class="card fade"><span class="tag">Facilitator view · prototype</span><h2>The Year: impact</h2>
-  <p class="muted small">${API?'Results from every device that played through the server.':'Completed years saved on this device only.'}</p>
-  ${classes.length?`<p><label class="small" style="font-weight:800">Class: </label><select id="dashClass"><option value="">All classes</option>${classes.map(c=>`<option ${S.dashClass===c?'selected':''}>${esc(c)}</option>`).join('')}</select></p>`:''}
-  ${!n?'<div class="tip">No completed years yet. Finish a full year to see results here.</div>':`<div class="kpis">
-    <div class="kpi"><div class="v">${n}</div><div class="l">Completed years</div></div>
-    <div class="kpi"><div class="v">${Math.round(avg(r=>r.pre)/QUIZ.length*100)}% → ${Math.round(avg(r=>r.post)/QUIZ.length*100)}%</div><div class="l">Avg quiz score, before → after</div></div>
-    <div class="kpi"><div class="v">${R(avg(r=>r.nw))}</div><div class="l">Avg ending net worth</div></div>
-    <div class="kpi"><div class="v">${avg(r=>r.stars).toFixed(1)}/36</div><div class="l">Avg stars</div></div>
-    <div class="kpi"><div class="v">${share(r=>r.invested)}%</div><div class="l">Invested in the index fund</div></div>
-    <div class="kpi"><div class="v">${share(r=>r.scamLost>0)}%</div><div class="l">Lost money to a scam</div></div>
-    <div class="kpi"><div class="v">${share(r=>r.shark||r.bnpl)}%</div><div class="l">Used credit or a loan shark</div></div>
-    <div class="kpi"><div class="v">${share(r=>r.goal1)}% · ${share(r=>r.goal2)}%</div><div class="l">Reached goal 1 · goal 2</div></div></div>`}</section>
-  ${n?mistakesHTML(runs):''}${funnelHTML()}${guideHTML()}
-  <section class="card fade"><p class="small" style="margin:0">💡 <b>Tip:</b> give your class the same <b>Year code</b> (e.g. GR10A-TERM1) on the setup screen, and everyone plays the same year. That makes results fair to compare and easy to discuss together.</p></section>
-  ${n?`<section class="card fade"><h3>Recent players</h3><table><thead><tr><th>Name</th><th>Class</th><th>Life</th><th>Year code</th><th>Quiz</th><th>Score</th></tr></thead><tbody>
-    ${runs.slice(-15).reverse().map(r=>`<tr><td>${esc(r.name||'—')}</td><td>${esc(r.classCode||'—')}</td><td>${esc((CHARS[r.character]||{}).name||'—')} ${r.mode==='hard'?'🔴':r.mode==='easy'?'🟢':''}</td><td>${esc(r.yearCode||'—')}</td><td>${r.pre} → ${r.post}</td><td>${r.score}</td></tr>`).join('')}</tbody></table></section>`:''}
-  <div class="row"><button class="btn primary" id="again">Back to start</button>${n?'<button class="btn ghost" id="clearRuns">Clear data</button>':''}</div>`;
 }
 };
 
@@ -899,56 +891,6 @@ function chartSVG(){
   </svg>`;
 }
 
-/* ---------- discussion guide for facilitators ---------- */
-const DISCUSS={
-  mall:'How do you balance fun with friends and your savings goals? Is it okay to say "not this time"?',
-  party:'What makes a gift meaningful? How do friendships and money affect each other?',
-  sale:'Why do shops use countdowns and "today only"? How would you decide calmly?',
-  borrow:'When is lending to family a good idea? How much could you afford to lose?',
-  crack:'When is the cheapest option actually more expensive? What would you check before choosing?',
-  stream:'How much does out-of-bundle data really cost? What free alternatives are near your school?',
-  sub:'List the subscriptions your household pays for. What do they cost over a year?',
-  bnpl:'What is the total cost of buy-now-pay-later? How does it affect future months?',
-  shark:'Work out the interest: borrow R200, repay R300. Where can people borrow more safely?',
-  shark_again:'Why do people keep going back to loan sharks? How do you break the cycle?',
-  coin:'What makes something an investment versus a gamble? How much risk is okay?',
-  fund_intro:'What is an index fund? Why does spreading money across many companies reduce risk?',
-  fd:'Why does locking money away earn more interest? When would that be a bad idea?',
-  scam_prize:'What are the red flags in a "you won" message? Have you received one?',
-  scam_bank:'How can you check whether a bank message is real?',
-  scam_otp:'What is an OTP for? Who should ever see it?',
-  scam_club:'How does a Ponzi scheme pay early members? Why does it always collapse?',
-  scam_shop:'How can you check if an online shop is real before paying?',
-  scam_family:'What would you ask to check it really is your family member?',
-  scam_job:'Why would a real employer never ask you to pay to start?',
-  scam_bursary:'How do real bursary applications work? Where would you find legit ones?',
-  scam_mule:'What is a money mule and why is it a crime, even if you "only" pass money on?',
-  scam_simswap:'What are the first three things to do if your phone suddenly says "No service"?',
-  family_need:'Supporting family is part of many budgets. How do you plan for it without going broke?',
-  team_tour:'Is spending on experiences ever "smart"? What other ways could you raise the money?',
-  gogo_ill:'How does an emergency fund help you show up for people you love?',
-  shift_vs_study:'When is your time worth more than money? How do you weigh short-term cash against long-term results?',
-  debt_help:'What are the steps to get out of debt? Who can young people ask for help?',
-  exams:'How is spending on learning an investment in yourself?',
-  tuck:'Add up a R10-a-day habit over a school year. What else could that money do?',
-  festive:'How can families plan for December so January isn\'t a crisis?',
-  holiday_job:'What are the trade-offs between earning money and spending time with friends?',
-  biz_start:'What does it cost to start a small business? How do you know if it\'s profitable?',
-  biz_comp:'How can a small business compete without just cutting prices?'
-};
-function guideHTML(){
-  const ids=Object.keys(DISCUSS).filter(id=>E[id]);
-  return `<section class="card fade guide"><details><summary>📚 Discussion guide (${ids.length} topics)</summary>
-    ${ids.map(id=>`<p><b>${E[id].ic} ${esc(E[id].title)}</b><br><span class="muted small">Lesson: ${esc(E[id].tip)}</span><br>💬 ${esc(DISCUSS[id])}</p>`).join('')}</details></section>`;
-}
-function mistakesHTML(runs){
-  const agg={}; runs.forEach(r=>Object.entries(r.ev||{}).forEach(([id,v])=>{const a=agg[id]||(agg[id]=[0,0]);a[0]+=v[0];a[1]+=v[1];}));
-  const min=runs.length>=5?3:1;
-  const rows=Object.entries(agg).filter(([id,v])=>E[id]&&v[0]>=min&&v[1]>0).map(([id,v])=>({id,seen:v[0],rate:v[1]/v[0]})).sort((a,b)=>b.rate-a.rate||b.seen-a.seen).slice(0,6);
-  if(!rows.length) return '';
-  return `<section class="card fade"><h3>🎯 Most common mistakes</h3><p class="muted small">Events where players most often chose a risky option. Good starting points for class discussion.</p>
-    ${rows.map(r=>`<div class="note"><b>${E[r.id].ic} ${esc(E[r.id].title)}</b>: <span style="color:var(--bad)">${Math.round(r.rate*100)}%</span> of ${r.seen} decisions<br><span class="small">💬 ${esc(DISCUSS[r.id]||E[r.id].tip)}</span></div>`).join('')}</section>`;
-}
 
 /* ---------- playtest analytics: where do players stop? ---------- */
 const PROG_KEY='moneymoves_progress_v1';
@@ -956,26 +898,6 @@ function ping(stage){
   try{const all=JSON.parse(localStorage.getItem(PROG_KEY)||'{}');const o=all[S.sid]||{classCode:S.classCode,started:Date.now(),maxMonth:0};
     o.maxMonth=Math.max(o.maxMonth||0,S.month); if(stage==='finish')o.finished=true; o.monthSecs=S.monthSecs; o.at=Date.now(); all[S.sid]=o; localStorage.setItem(PROG_KEY,JSON.stringify(all));}catch(e){}
   if(typeof API!=='undefined'&&API){ api('/api/progress',{method:'POST',body:JSON.stringify({sid:S.sid,game:'budget-year',class_code:S.classCode,name:S.name,max_month:S.month,finished:stage==='finish',month_secs:S.monthSecs})}).catch(()=>{}); }
-}
-function localFunnel(klass){
-  let all={}; try{all=JSON.parse(localStorage.getItem(PROG_KEY)||'{}');}catch(e){}
-  const list=Object.values(all).filter(o=>!klass||o.classCode===klass);
-  const reached=MONTHS.map((_,i)=>list.filter(o=>o.maxMonth>=i+1).length);
-  const med=a=>{a=a.filter(x=>x>0).sort((x,y)=>x-y);return a.length?a[Math.floor(a.length/2)]:0;};
-  return {sessions:list.length,reached,finished:list.filter(o=>o.finished).length,medianSecs:MONTHS.map((_,i)=>med(list.map(o=>(o.monthSecs||[])[i]||0)))};
-}
-function funnelHTML(){
-  let d;
-  if(typeof API!=='undefined'&&API){
-    const k=S.dashClass||'';
-    if(!S.funnelCache||S.funnelCache.k!==k){ if(!S.funnelLoading){S.funnelLoading=true; api('/api/funnel?game=budget-year'+(k?'&class='+encodeURIComponent(k):'')).then(j=>{S.funnelCache={k,d:j};S.funnelLoading=false;if(S.screen==='dash')render();}).catch(()=>{S.funnelLoading=false;});} return '<section class="card fade"><h3>🧪 Where players stop</h3><p class="muted">Loading…</p></section>'; }
-    d=S.funnelCache.d;
-  } else d=localFunnel(S.dashClass);
-  if(!d.sessions) return '';
-  let worst=null; for(let i=1;i<12;i++){const drop=(d.reached[i-1]-d.reached[i])/Math.max(1,d.sessions); if(drop>0&&(!worst||drop>worst.drop)) worst={i,drop};}
-  return `<section class="card fade"><h3>🧪 Where players stop</h3><p class="muted small">${d.sessions} year${d.sessions===1?'':'s'} started · ${d.finished} finished (${Math.round(d.finished/d.sessions*100)}%). Bars show how many players reached each month. Time is the median minutes spent on that month.</p>
-    ${MONTHS.map((mn,i)=>`<div class="funnel"><span>${mn.slice(0,3)}</span><div class="bar"><i style="width:${d.reached[i]/d.sessions*100}%;background:${worst&&worst.i===i?'var(--coral)':'var(--teal)'}"></i></div><span>${Math.round(d.reached[i]/d.sessions*100)}% · ${d.medianSecs[i]?Math.max(1,Math.round(d.medianSecs[i]/60))+'m':'–'}</span></div>`).join('')}
-    ${worst?`<div class="warn" style="margin-top:10px">Biggest drop-off: between <b>${MONTHS[worst.i-1]}</b> and <b>${MONTHS[worst.i]}</b> (${Math.round(worst.drop*100)}% of players stopped). Watch what happens in that month during playtests.</div>`:''}</section>`;
 }
 
 /* ---------- leaderboard data ---------- */
@@ -1108,11 +1030,9 @@ app.addEventListener('click',e=>{
   if(t.id==='toBoard'){ S.screen='board'; loadBoard(); return; }
   if(t.id==='boardBack'){ go('summary'); return; }
   if(t.id==='again'){ newYear(); go('home'); return; }
-  if(t.id==='toDash'){ go('dash'); return; }
-  if(t.id==='clearRuns'){ clearAllRuns(); return; }
+  if(t.id==='toDash'){ if(['month','monthEnd'].includes(S.screen)) save(); location.href='facilitator.html'; return; }
   if(t.id==='quit'){ save(); S.screen='home'; render(); return; }
 });
-app.addEventListener('change',e=>{ if(e.target.id==='dashClass'){ S.dashClass=e.target.value; S.funnelCache=null; render(); } });
 app.addEventListener('input',e=>{
   const k=e.target.dataset&&e.target.dataset.r; if(!k) return;
   S.alloc[k]=+e.target.value;
@@ -1130,99 +1050,34 @@ function record(){
     ...(typeof FLH!=='undefined'&&S.fl?FLH.summary(S.fl, baseHealth()):{})});
 }
 
-/* ---------- storage + facilitator login ----------
-   Served by server.py  -> results go to the shared database; login is checked on the server.
-   Opened any other way -> offline demo: results stay in this browser, demo login below. */
+/* ---------- server + saving ----------
+   Finished years go to the server through the Run outbox (choko-runs.js); facilitators use facilitator.html.
+   The page still checks for the server for the class leaderboard and playtest progress. */
 const GAME_ID='budget-year';
-const DEMO_USER='admin', DEMO_PASS='p4ssw0rd'; // offline demo only; the server has its own users
-let API=false, AUTH=false, ME='', loginErr='', REMOTE=[], dashMsg='';
-const _localLoad=loadRuns, _localSave=saveRun;
-function _localClear(){ try{ localStorage.removeItem(RUNS_KEY); }catch(e){} }
+let API=false;
 async function api(path,opt){
   const r=await fetch(path,Object.assign({credentials:'same-origin',headers:{'Content-Type':'application/json'}},opt||{}));
   let j=null; try{ j=await r.json(); }catch(e){}
   if(!r.ok){ const err=new Error((j&&j.error)||r.statusText); err.status=r.status; throw err; }
   return j;
 }
-loadRuns=function(){ return API?REMOTE:_localLoad(); };
-const OUTBOX='moneymoves_outbox_v1';
-function onServerOrigin(){ try{ return localStorage.getItem('moneymoves_server_origin')===location.origin; }catch(e){ return false; } }
-function queueOut(r){ try{ const q=JSON.parse(localStorage.getItem(OUTBOX)||'[]'); q.push({game:GAME_ID,name:r.name||'',data:r}); localStorage.setItem(OUTBOX,JSON.stringify(q)); }catch(e){} }
-async function flushOutbox(){
-  let q=[]; try{ q=JSON.parse(localStorage.getItem(OUTBOX)||'[]'); }catch(e){}
-  if(!q.length) return; const keep=[];
-  for(const it of q){ try{ await api('/api/runs',{method:'POST',body:JSON.stringify(it)}); }catch(e){ keep.push(it); } }
-  try{ localStorage.setItem(OUTBOX,JSON.stringify(keep)); }catch(e){}
-}
+const _localSave=saveRun;
 saveRun=function(r){
-  if(!API){ _localSave(r); if(onServerOrigin()) queueOut(r); return; }   // offline on our server: upload later
-  api('/api/runs',{method:'POST',body:JSON.stringify({game:GAME_ID,name:r.name||'',data:r})})
-    .catch(()=>{ _localSave(r); queueOut(r); });
+  _localSave(r);   // this device's copy (leaderboard and Facilitator page offline demo)
+  if(window.ChokoRuns) window.ChokoRuns.finish(GAME_ID, r);
 };
-async function refreshRuns(){
-  if(!API||!AUTH) return;
-  try{ const j=await api('/api/runs?game='+GAME_ID); REMOTE=j.runs.map(x=>Object.assign({},x.data,{name:x.name})); dashMsg=''; }
-  catch(e){ if(e.status===401){ AUTH=false; loginErr='Your session ended. Please log in again.'; } else dashMsg='Could not load results from the server.'; }
-}
-function clearAllRuns(){
-  if(!API){ _localClear(); render(); return; }
-  api('/api/runs?game='+GAME_ID,{method:'DELETE'}).then(()=>{ REMOTE=[]; render(); })
-    .catch(e=>{ dashMsg='Could not clear results: '+e.message; render(); });
-}
 (async()=>{
   try{
     const ctl=new AbortController(); const tm=setTimeout(()=>ctl.abort(),2500);
     const r=await fetch('/api/health',{signal:ctl.signal,credentials:'same-origin'}); clearTimeout(tm);
     const j=await r.json(); API=!!(j&&j.app==='moneymoves');
   }catch(e){ API=false; }
-  if(API){ try{ localStorage.setItem('moneymoves_server_origin',location.origin); }catch(e){} flushOutbox(); try{ const me=await api('/api/me'); AUTH=true; ME=me.username; await refreshRuns(); }catch(e){} if(S.screen==='dash') render(); }
+  if(API){ try{ localStorage.setItem('moneymoves_server_origin',location.origin); }catch(e){} }
 })();
-const _dashView=V.dash;
-V.dash=function(){
-  if(!AUTH) return `<section class="card fade" style="max-width:420px;margin:0 auto">
-    <span class="tag">Facilitator view</span><h2>Log in</h2>
-    <p class="muted small">For teachers and programme staff only.${API?'':' <b>Offline demo mode.</b>'}</p>
-    <form id="loginForm" autocomplete="off">
-      <label class="small" style="font-weight:800" for="lu">Username</label>
-      <input type="text" id="lu" autocapitalize="off" spellcheck="false" style="margin:4px 0 12px">
-      <label class="small" style="font-weight:800" for="lp">Password</label>
-      <input type="password" id="lp" style="margin:4px 0 12px;width:100%;padding:12px 14px;border-radius:12px;border:2px solid var(--line);font:inherit;font-weight:700">
-      ${loginErr?`<div class="warn" style="margin:0 0 12px">${loginErr}</div>`:''}
-      <button class="btn teal block" type="submit">Log in →</button>
-    </form>
-    <p style="text-align:center;margin-top:12px"><button class="linkbtn" id="loginBack">← Back to the game</button></p>
-  </section>`;
-  const banner = API
-    ? `<div class="tip small" style="margin:0 0 12px">🟢 Connected to the Choko server · signed in as <b>${esc(ME)}</b> · results from every device. <a href="/api/runs.csv?game=${GAME_ID}">Download CSV</a></div>`
-    : (onServerOrigin()
-        ? `<div class="warn small" style="margin:0 0 12px">📴 You're offline. Showing plays from this device. New results will upload when the server is reachable again.</div>`
-        : `<div class="warn small" style="margin:0 0 12px">Offline demo mode: showing plays from this device only. Run server.py to collect results from every device.</div>`);
-  return banner + (dashMsg?`<div class="warn" style="margin:0 0 12px">${esc(dashMsg)}</div>`:'') + _dashView()
-    + `<p style="text-align:center;margin-top:12px"><button class="linkbtn" id="logout">Log out</button></p>`;
-};
-app.addEventListener('submit',async e=>{
-  if(e.target.id!=='loginForm') return;
-  e.preventDefault();
-  const u=(document.getElementById('lu').value||'').trim(), p=document.getElementById('lp').value||'';
-  if(API){
-    try{ const j=await api('/api/login',{method:'POST',body:JSON.stringify({username:u,password:p})}); AUTH=true; ME=j.username; loginErr=''; await refreshRuns(); }
-    catch(err){ loginErr = err.status===429 ? 'Too many attempts. Wait 5 minutes and try again.' : 'Wrong username or password.'; }
-  } else {
-    if(u===DEMO_USER && p===DEMO_PASS){ AUTH=true; ME=u; loginErr=''; } else loginErr='Wrong username or password.';
-  }
-  render(); if(!AUTH){ const el=document.getElementById('lp'); el&&el.focus(); }
-});
-app.addEventListener('click',e=>{
-  const t=e.target.closest('button'); if(!t) return;
-  if(t.id==='logout'){ if(API) api('/api/logout',{method:'POST'}).catch(()=>{}); AUTH=false; ME=''; REMOTE=[]; loginErr=''; render(); }
-  if(t.id==='loginBack'){ loginErr=''; S.screen='home'; render(); }
-  if(t.id==='toDash' && API && AUTH) refreshRuns().then(()=>{ if(S.screen==='dash') render(); });
-});
-document.getElementById('dashLink').addEventListener('click',()=>{ if(API&&AUTH) refreshRuns().then(()=>{ if(S.screen==='dash') render(); }); });
 
 
 function _boot(){ render(); setTimeout(()=>{ try{ if(API&&'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){} },2500); }
-$('#dashLink').addEventListener('click',()=>{ if(['month','monthEnd'].includes(S.screen)) save(); clearTimer(); go('dash'); });
+$('#dashLink').addEventListener('click',()=>{ if(['month','monthEnd'].includes(S.screen)) save(); clearTimer(); location.href='facilitator.html'; });
 /* Back button: The Year already saves itself every week, so the shared save just triggers that */
 window.FinLitGame={ where:()=>['month','monthEnd'].includes(S.screen)?'Month '+S.month:({prequiz:'Quiz before',postquiz:'Quiz after'}[S.screen]||S.screen), inProgress:()=>['month','monthEnd'].includes(S.screen), save:()=>{ clearTimer(); save(); return null; } };
 _boot();

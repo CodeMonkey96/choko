@@ -29,38 +29,30 @@ P.log=(type,game,detail,beacon)=>{
   }catch(e){}
 };
 
-/* Every finished game posts to /api/runs. Add the player's profile so results link to them,
-   and clear their saved game because it's finished. */
-const _fetch=window.fetch.bind(window);
-let flushing=false, sumUpDone=false;
+/* A game finished: called once by the Run outbox (choko-runs.js) when the game ends, whether or not
+   the run reached the server yet. Clear the learner's saved game, show the sum-up card, and, once the
+   server has the run (info.uploaded), check for new badges. */
+let sumUpDone=false;
 /* the learning layer (Tlou, predict, sum up, notebook) */
 const learnReady=new Promise(res=>{
   if(window.FLLearn) return res(window.FLLearn);
   const add=()=>{ const s=document.createElement("script"); s.src="finlit-learn.js"; s.onload=()=>res(window.FLLearn); s.onerror=()=>res(null); document.head.appendChild(s); };
   if(document.head) add(); else document.addEventListener("DOMContentLoaded",add);
 });
-window.fetch=function(url,opt){
-  let isRun=false, sumUpNow=false;
-  try{
-    if(typeof url==="string" && url.indexOf("/api/runs")===0 && opt && (opt.method||"").toUpperCase()==="POST" && opt.body){
-      const p=P.get(), b=JSON.parse(opt.body);
-      if(p && p.id && !p.offline && !b.profile_id){ b.profile_id=p.id; b.class_code=p.code; if(!b.name) b.name=p.name; }   // a run from the Run outbox already names who played
-      if(b.game && (!b.profile_id || !p || b.profile_id===p.id)){ try{ localStorage.removeItem(P.saveKey(b.game)); }catch(e){} }   // only the player who finished it
-      isRun=!!(p && p.id && !p.offline);
-      if(!flushing && b.game && b.game===GAME && !sumUpDone){ sumUpNow=true; sumUpDone=true; }
-      opt=Object.assign({},opt,{body:JSON.stringify(b)});
-    }
-  }catch(e){}
-  const pr=_fetch(url,opt);
-  if(sumUpNow){ learnReady.then(L=>L&&L.sumUp(GAME)).catch(()=>{}).then(()=>{ if(isRun) pr.then(r=>{ if(r.ok) P.checkRewards(); }).catch(()=>{}); }); }
-  else if(isRun) pr.then(r=>{ if(r.ok) setTimeout(P.checkRewards,400); }).catch(()=>{});
-  return pr;
+P.finished=(run,info)=>{
+  const p=P.get();
+  if(run.game && (!run.profile_id || !p || run.profile_id===p.id)){ try{ localStorage.removeItem(P.saveKey(run.game)); }catch(e){} }   // only the player who finished it
+  const mine=!!(p && p.id && !p.offline && run.profile_id===p.id);
+  const uploaded=(info && info.uploaded) || Promise.resolve(false);
+  const sumUp=!!(GAME && run.game===GAME && !sumUpDone); if(sumUp) sumUpDone=true;
+  const shown=sumUp ? learnReady.then(L=>L&&L.sumUp(GAME)).catch(()=>{}) : new Promise(r=>setTimeout(r,400));
+  Promise.all([shown, uploaded]).then(([,ok])=>{ if(mine && ok) P.checkRewards(); }).catch(()=>{});
 };
 
 /* After a finished game: celebrate new badges and level-ups */
 P.checkRewards=async()=>{
   const p=P.get(); if(!p||p.offline) return;
-  let r; try{ const res=await _fetch("/api/rewards?profile_id="+encodeURIComponent(p.id)); if(!res.ok) return; r=await res.json(); }catch(e){ return; }
+  let r; try{ const res=await fetch("/api/rewards?profile_id="+encodeURIComponent(p.id)); if(!res.ok) return; r=await res.json(); }catch(e){ return; }
   const key="finlit_rewards_"+p.id; let old=null; try{ old=JSON.parse(localStorage.getItem(key)||"null"); }catch(e){}
   const now=r.badges.filter(b=>b.got).map(b=>b.id);
   try{ localStorage.setItem(key,JSON.stringify({level:r.level,badges:now})); }catch(e){}
@@ -133,7 +125,6 @@ async function initGame(){
   const app=document.getElementById("app");
   if(app){ new MutationObserver(personalise).observe(app,{childList:true,subtree:true}); personalise(); }
   P.log("open",GAME,{});
-  P.flush();
   // offer to continue a saved game
   let saved=null, resumed=false; try{ saved=JSON.parse(localStorage.getItem(P.saveKey(GAME))||"null"); }catch(e){}
   if(saved && saved.state && G().restore){
@@ -150,16 +141,6 @@ async function initGame(){
   window.addEventListener("pagehide",()=>{ if(leaving) return; if(playing()){ saveNow(); P.log("exit",GAME,{secs:secs(),saved:true,closed:true,where:where()},true); } });
 }
 
-/* Results finished while offline wait in an outbox; send them when the server is reachable again */
-P.flush=async()=>{
-  let q=[]; try{ q=JSON.parse(localStorage.getItem("moneymoves_outbox_v1")||"[]"); }catch(e){}
-  if(!q.length||!navigator.onLine) return;
-  const keep=[]; flushing=true;
-  for(const it of q){ try{ const r=await window.fetch("/api/runs",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(it)}); if(!r.ok&&r.status>=500) keep.push(it); }catch(e){ keep.push(it); } }
-  flushing=false;
-  try{ localStorage.setItem("moneymoves_outbox_v1",JSON.stringify(keep)); }catch(e){}
-};
-window.addEventListener("online",()=>P.flush());
 window.FinLitProfile=P;
 if(GAME){ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",initGame); else initGame(); }
 })();

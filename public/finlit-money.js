@@ -144,16 +144,10 @@ FL.levelPicker = (game) => { const d=(window.FinLitProfile&&game)?FinLitProfile.
   return `<div class="fl-levels">${Object.entries(FL.LEVELS).map(([k,v])=>
   `<button class="choice" data-level="${k}"><b>${v.label} · ${D.label}</b><span class="sub">${D.rounds} rounds · ${D.hints?"hints on":"no hints"} · set by your facilitator</span></button>`).join("")}</div>`; };
 
-/* ---------- saving results (same server + offline outbox as the other Choko games) ---------- */
-const OUTBOX='moneymoves_outbox_v1';
-function onServerOrigin(){ try{ return localStorage.getItem('moneymoves_server_origin')===location.origin; }catch(e){ return false; } }
-function queueOut(item){ try{ const q=JSON.parse(localStorage.getItem(OUTBOX)||'[]'); q.push(item); localStorage.setItem(OUTBOX,JSON.stringify(q)); }catch(e){} }
+/* ---------- saving results: the Run outbox (choko-runs.js) sends them to the server ---------- */
 FL.saveRun = (game, run) => {
-  const item = {game, name:run.name||'', data:run};
   try{ const k='finlit_runs_'+game, a=JSON.parse(localStorage.getItem(k)||'[]'); a.push(run); localStorage.setItem(k,JSON.stringify(a)); }catch(e){}
-  if(window.ChokoRuns){ window.ChokoRuns.finish(game, run); return; }   // the Run outbox (choko-runs.js) sends it
-  fetch('/api/runs',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(item)})
-    .then(r=>{ if(!r.ok) throw 0; }).catch(()=>{ if(onServerOrigin()) queueOut(item); });
+  if(window.ChokoRuns) window.ChokoRuns.finish(game, run);
 };
 FL.bestScore = game => { try{ return Math.max(0,...JSON.parse(localStorage.getItem('finlit_runs_'+game)||'[]').map(r=>r.score||0)); }catch(e){ return 0; } };
 

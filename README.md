@@ -26,7 +26,7 @@ f4/
 └── PLAYTEST.md          ← how to run a playtest with teens
 ```
 
-The `.html` files at the top of the folder are standalone copies. Edit the ones in `public/`: those are what the server uses.
+Everything the browser loads lives in `public/`: that's what the server serves.
 
 ## Run it
 

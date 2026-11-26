@@ -6,9 +6,13 @@
 
 **Status:** ready-for-agent
 
-- [ ] Runs in the old queue are each sent exactly once and the old queue ends up empty
-- [ ] Migrated runs without a recorded learner are marked unattributed, not credited to the current learner
-- [ ] Migration runs once per device and is safe if the page reloads mid-way
-- [ ] Node tests cover migration through the Run outbox's interface
+- [x] Runs in the old queue are each sent exactly once and the old queue ends up empty
+- [x] Migrated runs without a recorded learner are marked unattributed, not credited to the current learner
+- [x] Migration runs once per device and is safe if the page reloads mid-way
+- [x] Node tests cover migration through the Run outbox's interface
 
 Parent spec: `.scratch/run-outbox/spec.md`
+
+## Comments
+
+- 26 Nov 2026: Done, test-first in Node. When a page's Run outbox starts, runs in the old shared queue move into the new one, unattributed, and the old queue is removed. Each moved run gets an ID made from its content and position, so a repeat after an interrupted page load can't be queued twice, and the server ignores a resend.

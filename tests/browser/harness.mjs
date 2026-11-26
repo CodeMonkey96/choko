@@ -81,3 +81,66 @@ export async function startChoko() {
   };
   return page;
 }
+
+// Budget and Scam Spotter end with a final quiz. Jump to its last question through the game's own
+// save/restore, answer, and press Next like a learner: that finishes the game and saves the run.
+export async function finishQuizGame(page, { questions, patch = "", state = "st.S" }) {
+  // state: where the game keeps its state inside what FinLitGame.save() returns
+  await page.waitFor("window.FinLitGame && document.getElementById('app').innerHTML.length > 0");
+  await page.eval(`(() => {
+    const st = FinLitGame.save();
+    const S = ${state};
+    S.screen = "postquiz"; S.qi = ${questions} - 1;
+    S.pre = Array(${questions}).fill(0); S.post = Array(${questions}).fill(0);
+    ${patch}
+    FinLitGame.restore(st); return true; })()`);
+  await page.waitFor("!!document.getElementById('qnext')");
+  await page.eval("document.getElementById('qnext').click(); true");
+  await page.waitFor("/Before/.test(document.getElementById('app').textContent)");
+}
+
+// The Year keeps its own saved year (it doesn't use FinLitGame.save). Play into month 1 through the real
+// buttons, fast-forward the saved year to the end of month 12, then Continue → next month → final quiz.
+const clickId = (page, id) => page.eval(`(() => { const b = document.getElementById(${JSON.stringify(id)}); if (!b) return false; b.click(); return true; })()`);
+async function answerQuiz(page) {
+  for (let i = 0; i < 20; i++) {
+    const q = await page.eval("(document.querySelector('[data-q]')||{}).textContent || null");
+    if (q === null) return;                                // no question on screen: the quiz is over
+    await page.eval("document.querySelector('[data-q]').click(); true");
+    await page.waitFor("!!document.getElementById('qnext')");
+    await clickId(page, "qnext");
+    await page.waitFor(`(document.querySelector('[data-q]')||{}).textContent !== ${JSON.stringify(q)} || !document.querySelector('[data-q]')`);
+  }
+}
+// the saved year on this device, found by its shape (not by storage key)
+export const findYearSave = `(() => { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i);
+  try { const v = JSON.parse(localStorage.getItem(k)); if (v && v.v === 2 && v.charId !== undefined && v.month) return k; } catch (e) {} }
+  return null; })()`;
+export async function startYear(page) {
+  await page.waitFor("!!document.getElementById('toSetup')");
+  await clickId(page, "toSetup");
+  await page.waitFor("!!document.getElementById('toQuiz')");
+  await clickId(page, "toQuiz");
+  await answerQuiz(page);                                  // the warm-up quiz, then month 1 starts
+  await page.waitFor(findYearSave);
+}
+export async function finishYear(page, { beforeFinalQuiz } = {}) {
+  await startYear(page);
+  await page.open("/index.html");                          // leave first: leaving saves the year again
+  await page.eval(`(() => { const k = ${findYearSave}; const s = JSON.parse(localStorage.getItem(k));
+    s.month = 12; s.screen = "monthEnd";
+    s.m.report = { rep: [], goalNotes: [], cOk: null, st: [], nStars: 0 };   // the month report endMonth() builds
+    s.history = Array.from({ length: 12 }, (_, i) => ({ month: i + 1, nw: 0, happy: s.happy, income: 0 }));
+    s.stars = Array(12).fill(0);
+    localStorage.setItem(k, JSON.stringify(s)); return true; })()`);
+  await page.open("/money-year.html");
+  await page.waitFor("!!document.getElementById('resume')");
+  await clickId(page, "resume");
+  await page.waitFor("!!document.getElementById('nextMonth')");
+  await clickId(page, "nextMonth");
+  await page.waitFor("!!document.getElementById('toPost')");
+  await clickId(page, "toPost");
+  if (beforeFinalQuiz) await beforeFinalQuiz();
+  await answerQuiz(page);                                  // the final quiz; its last Next saves the run
+  await page.waitFor("!document.getElementById('qnext')");
+}

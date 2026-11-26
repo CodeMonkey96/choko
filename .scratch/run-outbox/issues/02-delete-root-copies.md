@@ -7,7 +7,12 @@
 **Status:** ready-for-agent
 
 - [ ] The three root-level game HTML copies are removed
-- [ ] All five games, the Facilitator page and HQ still load and play from the server
-- [ ] No README or doc still tells anyone to edit the root copies
+- [x] All five games, the Facilitator page and HQ still load and play from the server
+- [x] No README or doc still tells anyone to edit the root copies
 
 Parent spec: `.scratch/run-outbox/spec.md`
+
+## Comments
+
+- 26 Nov 2026: README no longer points at the root copies. A new browser test loads every page from the server with no script errors.
+- **Still to do by hand:** delete the three files (Claude can't delete on your Mac from here): `git rm money-year.html scam-spotter.html data-airtime-budget.html` in the f4 folder (the root copies, not the ones in public/).
