@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JSE Climb – Choko prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="finlit-games.css">
+<style>
+  .rs{padding:4px 10px;font-size:.78rem;margin-top:6px}
+  .rs-ov{position:fixed;inset:0;background:rgba(20,33,61,.55);z-index:80;display:grid;place-items:center;padding:12px;overflow:auto}
+  .rs-box{max-width:560px;width:100%;max-height:92vh;overflow:auto;margin:0}
+  .rs-box h3{margin:14px 0 6px;font-size:1rem}
+  .rs-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:10px 0}
+  .rs-facts div{background:#FBF7EF;border-radius:12px;padding:8px 10px}
+  .rs-facts small{display:block;font-size:.7rem;font-weight:800;text-transform:uppercase;color:var(--muted)}
+  .rs-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .rs-two ul,.rs-news{margin:4px 0;padding-left:18px}
+  .rs-news li{margin:3px 0}
+  @media(max-width:480px){.rs-two{grid-template-columns:1fr}}
+  table{width:100%;border-collapse:collapse;font-size:.92rem}
+  td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{font-size:.72rem;color:var(--muted);text-transform:uppercase}
+  .sector{display:inline-block;font-size:.7rem;font-weight:800;padding:2px 7px;border-radius:99px;background:#E6F6F3;color:var(--teal);margin-top:2px}
+  td .btn{padding:7px 10px;margin:2px 2px 0 0;font-size:.85rem}
+  .race{display:flex;gap:10px;flex-wrap:wrap}
+  .race>div{flex:1;min-width:140px;background:#FBF7EF;border-radius:14px;padding:10px}
+  .hint{background:#FBF1D6;border-radius:12px;padding:10px 12px;margin:8px 0}
+  .lock{filter:blur(3px)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><a href="index.html"><span class="dot">C</span>Choko</a></div>
+  <main id="app"></main>
+  <p class="muted" style="text-align:center;font-size:.8rem;margin-top:16px">📘 For learning only. This isn't financial or investment advice. The companies, prices and returns are made up, and real markets can lose money.</p>
+</div>
+<script src="finlit-money.js"></script>
+<script src="finlit-i18n.js"></script>
+<script src="finlit-nav.js"></script>
+<script src="js/jse-climb.js"></script>
+<script src="finlit-profile.js"></script>
+<script src="js/jse-climb-2.js"></script>
+</body>
+</html>

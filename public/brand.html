@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brand – Choko</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="finlit-games.css">
+<style>
+  body{background:#fff}
+  .wrap{max-width:900px}
+  .ver{border:1px solid #EEE;border-radius:20px;padding:22px;margin:18px 0;background:#fff}
+  .ver h2{margin-bottom:2px}
+  .lockup{background:#fff;display:flex;gap:28px;align-items:center;flex-wrap:wrap;padding:26px 6px}
+  .lockup img.logo{height:96px}
+  .icons{display:flex;gap:14px;align-items:flex-end}
+  .icons img{display:block}
+  .icons small{display:block;text-align:center;color:#888;font-size:.72rem;margin-top:4px}
+  .strip{display:grid;grid-template-columns:repeat(5,1fr);border-radius:14px;overflow:hidden;border:1px solid #EEE}
+  .sw{height:110px;display:flex;flex-direction:column;justify-content:flex-end;padding:10px;font-weight:800;font-size:.82rem}
+  .sw span{font-family:ui-monospace,Menlo,monospace;font-weight:600;font-size:.8rem;opacity:.9}
+  .mood{color:#666;font-size:.92rem}
+  @media(max-width:560px){.strip{grid-template-columns:repeat(5,1fr)}.sw{height:90px;padding:6px;font-size:.66rem}.sw span{font-size:.62rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><a href="index.html"><span class="dot">C</span>Choko</a></div>
+  <h1>Choko brand</h1>
+  <p class="muted">One logo for every age group: a baby elephant with its trunk raised for good luck, holding a gold coin, with a green leaf for an ear (money that grows). Elephants never forget, just like good money habits. The name is hand-lettered in a chalk style, like a teacher's board.</p>
+  <section class="ver">
+    <div class="lockup"><img class="logo" src="brand/logo.svg" alt="Choko logo">
+      <div class="icons"><div><img src="brand/icon.svg" width="96" height="96" alt=""><small>App icon</small></div>
+      <div><img src="brand/icon.svg" width="40" height="40" alt=""><small>40px</small></div>
+      <div><img src="brand/icon.svg" width="20" height="20" alt=""><small>20px</small></div></div></div>
+    <div class="strip">
+      <div class="sw" style="background:#14213D;color:#fff">Navy (text, icon)<span>#14213D</span></div>
+      <div class="sw" style="background:#12A150;color:#fff">Growth Green<span>#12A150</span></div>
+      <div class="sw" style="background:#FFC233;color:#14213D">Coin Gold<span>#FFC233</span></div>
+      <div class="sw" style="background:#1A7FC4;color:#fff">Sky Blue (support)<span>#1A7FC4</span></div>
+      <div class="sw" style="background:#FFF8EC;color:#14213D">Cream (background)<span>#FFF8EC</span></div>
+    </div>
+    <p class="muted" style="margin-top:12px">The logo uses navy, green and gold (cream on the chalkboard version). Sky blue and cream are for the app around it.</p><img src="brand/logo-dark.svg" alt="Choko on a chalkboard" style="width:100%;max-width:520px;margin-top:12px;border-radius:12px">
+  </section>
+</div>
+<script src="finlit-i18n.js"></script>
+<script src="finlit-nav.js"></script>
+</body>
+</html>

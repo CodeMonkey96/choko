@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bank Match – Choko prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="finlit-games.css">
+<style>
+  .prods{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-top:8px}
+  .prod{font:inherit;text-align:left;background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px;cursor:pointer;color:var(--ink)}
+  .prod:hover{border-color:var(--teal)}
+  .prod .ic{font-size:1.4rem}
+  .prod small{display:block;color:var(--muted);margin-top:3px;font-size:.8rem}
+  .cards span{display:inline-block;margin:3px;padding:4px 9px;border-radius:10px;background:#F1EADC;color:#B3AA98;font-size:.82rem;font-weight:700}
+  .cards span.got{background:#E3F6EC;color:var(--good)}
+  .event-ic{font-size:2.4rem}
+  .sipho{display:flex;gap:10px;align-items:center}
+  .sipho .ic{font-size:1.8rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><a href="index.html"><span class="dot">C</span>Choko</a></div>
+  <main id="app"></main>
+</div>
+<script src="finlit-money.js"></script>
+<script src="finlit-i18n.js"></script>
+<script src="finlit-nav.js"></script>
+<script src="js/bank-match.js"></script>
+<script src="finlit-profile.js"></script>
+<script src="js/bank-match-2.js"></script>
+</body>
+</html>

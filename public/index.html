@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choko – games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#FFF6E9;--ink:#1D1B2F;--muted:#6B6880;--teal:#0E9F8E;--coral:#FF6B4A;--sun:#FFC93C;--violet:#7B61FF;--line:#EDE4D3}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,sans-serif;line-height:1.45}
+  .wrap{max-width:760px;margin:0 auto;padding:24px 16px 48px}
+  h1,h2{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.1;margin:0 0 .3em}
+  h1{font-size:clamp(2rem,6vw,2.8rem)}
+  .brand{font-family:"Baloo 2";font-weight:800;font-size:1.25rem;display:flex;gap:8px;align-items:center;margin-bottom:18px}
+  .brand .dot{width:28px;height:28px;border-radius:9px;background:var(--teal);display:grid;place-items:center;color:#fff;font-size:15px}
+  .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:18px}
+  .explore{display:flex;align-items:center;gap:12px;margin:30px 0 4px;color:var(--muted);font-weight:800;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em}
+  .explore::before,.explore::after{content:"";flex:1;border-top:2px dashed #D9CDB5}
+  a.game{display:block;text-decoration:none;color:inherit;background:#fff;border-radius:18px;padding:20px;box-shadow:0 2px 0 var(--line),0 10px 30px rgba(29,27,47,.06);border-top:6px solid var(--c);transition:transform .1s}
+  a.game:hover{transform:translateY(-3px)}
+  .ic{font-size:2rem}
+  .tag{display:inline-block;font-size:.72rem;font-weight:800;padding:3px 9px;border-radius:99px;background:#F2EEFF;color:var(--violet);text-transform:uppercase;letter-spacing:.04em;margin:6px 0}
+  p{margin:.3em 0}
+  .muted{color:var(--muted);font-size:.9rem}
+  .status{margin-top:22px;font-weight:700;font-size:.9rem}
+  .ages{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .ages button{font:inherit;font-weight:800;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:9px 14px;cursor:pointer;display:flex;gap:8px;align-items:center}
+  .ages button img{width:24px;height:24px}
+  .ages button.on{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal) inset}
+  .step{background:#fff;border-radius:20px;padding:20px;margin-top:14px;box-shadow:0 2px 0 var(--line),0 10px 30px rgba(20,33,61,.06)}
+  .step input{font:inherit;font-size:1.3rem;font-weight:800;width:100%;padding:14px;border-radius:14px;border:2px solid var(--line);margin:10px 0;letter-spacing:.04em}
+  .step input.code{text-transform:uppercase;text-align:center;letter-spacing:.2em}
+  .pslots{display:flex;justify-content:center;gap:12px;margin:4px 0 16px}
+  .pdot{width:18px;height:18px;border-radius:50%;border:3px solid var(--ink);opacity:.35}
+  .pdot.on{background:var(--ink);opacity:1}
+  .pslot{width:58px;height:58px;border-radius:16px;border:3px dashed #D9CDB5;display:grid;place-items:center;font-size:2rem}
+  .ppad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:300px;margin:0 auto}
+  .pkey{font:inherit;font-weight:800;font-size:1.5rem;border:0;border-radius:16px;padding:14px 0;background:#F3EEE3;color:var(--ink);cursor:pointer;touch-action:manipulation}
+  .pkey:active{transform:scale(.95);background:#E9E0CC}
+  .pkey.pic{font-size:2.2rem;padding:10px 0}
+  .go{font:inherit;font-weight:800;font-size:1.05rem;border:0;border-radius:14px;padding:14px 18px;background:var(--teal);color:#fff;cursor:pointer;width:100%}
+  .go:disabled{opacity:.45}
+  .err{color:var(--coral);font-weight:800;margin:4px 0}
+  .who{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .link{background:none;border:0;font:inherit;color:var(--muted);text-decoration:underline;cursor:pointer;font-weight:700}
+  .cont{display:inline-block;font-size:.72rem;font-weight:800;padding:3px 9px;border-radius:99px;background:var(--sun);color:var(--ink);margin-left:6px}
+  .dots{display:flex;gap:6px;margin-bottom:8px}.dots i{width:28px;height:6px;border-radius:9px;background:var(--line)}.dots i.on{background:var(--teal)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><span class="dot">C</span>Choko</div>
+  <main id="app"></main>
+  <p class="status" id="st">Checking server…</p>
+</div>
+<script src="finlit-i18n.js"></script>
+<script src="finlit-nav.js"></script>
+<script src="finlit-profile.js"></script>
+<script src="js/index.js"></script>
+</body>
+</html>

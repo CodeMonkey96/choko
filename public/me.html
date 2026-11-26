@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My profile – Choko</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="finlit-games.css">
+<style>
+  .hero{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  .ring{--p:0;width:110px;height:110px;border-radius:50%;background:conic-gradient(var(--good) calc(var(--p)*1%),#F0E6D2 0);display:grid;place-items:center;flex:none}
+  .ring div{width:88px;height:88px;border-radius:50%;background:#fff;display:grid;place-items:center;text-align:center}
+  .ring b{font-family:"Baloo 2";font-size:2rem;line-height:1}
+  .ring small{display:block;font-size:.7rem;color:var(--muted);font-weight:800}
+  .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+  .badge{border:2px solid var(--line);border-radius:16px;padding:12px;text-align:center;background:#fff}
+  .badge .ic{font-size:2rem;filter:grayscale(1);opacity:.35}
+  .badge.got{border-color:var(--sun);background:#FFF8E1}
+  .badge.got .ic{filter:none;opacity:1}
+  .badge b{display:block;font-size:.9rem;margin-top:4px}
+  .badge span{display:block;font-size:.75rem;color:var(--muted)}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+  .stats div{background:#FBF7EF;border-radius:14px;padding:10px}
+  .stats b{font-family:"Baloo 2";font-size:1.6rem;display:block}
+  .gl{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><a href="index.html"><span class="dot">C</span>Choko</a></div>
+  <main id="app"><section class="card"><p class="muted">Loading your profile…</p></section></main>
+</div>
+<script src="finlit-i18n.js"></script>
+<script src="finlit-nav.js"></script>
+<script src="finlit-profile.js"></script>
+<script src="finlit-learn.js"></script>
+<script src="js/me.js"></script>
+</body>
+</html>

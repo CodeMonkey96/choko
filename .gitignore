@@ -1,0 +1,11 @@
+data/
+backups/
+*.db
+*.db-wal
+*.db-shm
+*.db.enc
+.env
+__pycache__/
+dist/
+node_modules/
+.DS_Store

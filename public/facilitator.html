@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Facilitator – Choko</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="finlit-games.css">
+<style>
+  .wrap{max-width:1000px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+  .kpi{background:#fff;border-radius:16px;padding:12px;border-top:5px solid var(--c,var(--teal));cursor:pointer;box-shadow:0 2px 0 var(--line)}
+  .kpi.on{outline:3px solid var(--c,var(--teal))}
+  .kpi .v{font-family:"Baloo 2";font-weight:800;font-size:1.6rem}
+  .kpi .l{font-size:.8rem;color:var(--muted)}
+  .tw{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:.88rem;min-width:640px}
+  th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+  th{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;background:#FBF7EF;position:sticky;top:0}
+  .bad{color:var(--coral);font-weight:800}.ok{color:var(--good);font-weight:800}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .filters input{max-width:180px;margin:0}
+  .banner{padding:10px 12px;border-radius:12px;font-weight:700;margin-bottom:12px}
+  .banner.on{background:#E3F6EC;color:#13784C}.banner.off{background:#FFF8E2;color:#8A6A00}
+  .err{color:var(--coral);font-weight:700}
+  input[type=password]{font:inherit;width:100%;padding:11px 12px;border-radius:12px;border:2px solid var(--line);margin:6px 0}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .tab{font:inherit;font-weight:800;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:10px 14px;cursor:pointer}
+  .tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{font:inherit;font-weight:700;font-size:.85rem;border:2px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;cursor:pointer;color:var(--ink)}
+  .chip.on{border-color:var(--teal);background:#E2F3E8}
+  .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:760px){.dgrid{grid-template-columns:1fr}}
+  .dgrid .card{margin:0}
+  .hb{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+  .hbr{display:grid;grid-template-columns:120px 1fr 70px;gap:8px;align-items:center;font-size:.88rem}
+  .hbl{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hbt{display:flex;flex-direction:column;gap:3px}
+  .hbt i{display:block;height:10px;border-radius:99px;min-width:2px}
+  .hbv{text-align:right;color:var(--muted)}
+  .stack{display:flex;height:22px;border-radius:99px;overflow:hidden;margin:10px 0}
+  .legend{font-size:.8rem;color:var(--muted);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-left:6px}
+  .flags,.feed{margin:0;padding-left:18px}.flags li,.feed li{margin:6px 0}
+  select{font:inherit;padding:6px 8px;border-radius:10px;border:2px solid var(--line);background:#fff}
+  .tpls{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media(max-width:760px){.tpls{grid-template-columns:1fr}}
+  .tpls h3{margin:6px 0}
+  .tpl{display:block;width:100%;text-align:left;font:inherit;background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px;margin:6px 0;cursor:pointer;color:var(--ink)}
+  .tpl span{display:block;font-size:.82rem;color:var(--muted);margin-top:2px}
+  .tpl.on{border-color:var(--teal);background:#E2F3E8}
+  .newrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.newrow input{flex:1;min-width:180px;margin:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><a href="index.html"><span class="dot">C</span>Choko</a></div>
+  <main id="app"></main>
+</div>
+<script src="js/facilitator.js"></script>
+<script src="finlit-i18n.js"></script>
+<script src="choko-login.js"></script>
+<script src="finlit-nav.js"></script>
+<script src="finlit-learn.js"></script>
+</body>
+</html>
