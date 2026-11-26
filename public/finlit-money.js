@@ -151,6 +151,7 @@ function queueOut(item){ try{ const q=JSON.parse(localStorage.getItem(OUTBOX)||'
 FL.saveRun = (game, run) => {
   const item = {game, name:run.name||'', data:run};
   try{ const k='finlit_runs_'+game, a=JSON.parse(localStorage.getItem(k)||'[]'); a.push(run); localStorage.setItem(k,JSON.stringify(a)); }catch(e){}
+  if(window.ChokoRuns){ window.ChokoRuns.finish(game, run); return; }   // the Run outbox (choko-runs.js) sends it
   fetch('/api/runs',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(item)})
     .then(r=>{ if(!r.ok) throw 0; }).catch(()=>{ if(onServerOrigin()) queueOut(item); });
 };

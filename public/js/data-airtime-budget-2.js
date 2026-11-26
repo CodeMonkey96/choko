@@ -230,38 +230,6 @@ summary(){
     ${QUIZ.map((q,i)=>`<p><b>${i+1}. ${q.q}</b><br>${S.post[i]===q.a?'✅':'❌'} ${q.o[q.a]}</p>`).join('')}
   </section>
   <div class="row"><button class="btn primary" id="again">Play again</button><button class="btn ghost" id="toDash">Facilitator view</button></div>`;
-},
-dash(){
-  const runs = loadRuns();
-  const n = runs.length;
-  const avg = f=> n? runs.reduce((a,r)=>a+f(r),0)/n : 0;
-  const pct = f=> n? Math.round(runs.filter(f).length/n*100) : 0;
-  const pre = avg(r=>r.pre)/QUIZ.length*100, post = avg(r=>r.post)/QUIZ.length*100;
-  const qStats = QUIZ.map((q,i)=>({q:q.q, pre:pct(r=>r.preA&&r.preA[i]===q.a), post:pct(r=>r.postA&&r.postA[i]===q.a)}));
-  return `<section class="card fade">
-    <span class="tag">Facilitator view · prototype</span>
-    <h2>Impact dashboard</h2>
-    <p class="muted small">${API?'Results from every device that played through the server.':'Plays saved on this device only. In a real product this would roll up a whole class, school or programme for impact reporting.'}</p>
-    ${n===0?'<div class="tip">No plays recorded yet. Finish a game to see results here.</div>':`
-    <div class="kpis">
-      <div class="kpi"><div class="v">${n}</div><div class="l">Completed plays</div></div>
-      <div class="kpi"><div class="v">${Math.round(pre)}% → ${Math.round(post)}%</div><div class="l">Avg quiz score, before → after</div></div>
-      <div class="kpi"><div class="v">${pct(r=>r.goal)}%</div><div class="l">Reached savings goal</div></div>
-      <div class="kpi"><div class="v">${pct(r=>r.plan==='monthly')}%</div><div class="l">Chose cheapest data per GB</div></div>
-      <div class="kpi"><div class="v">${pct(r=>r.scam)}%</div><div class="l">Spotted a scam</div></div>
-      <div class="kpi"><div class="v">${pct(r=>!r.bnpl)}%</div><div class="l">Avoided buy-now-pay-later</div></div>
-    </div>`}
-  </section>
-  ${n?`<section class="card fade"><h3>Correct answers by question</h3>
-    ${qStats.map((s,i)=>`<p class="small" style="margin:12px 0 4px"><b>Q${i+1}.</b> ${s.q}</p>
-      <div class="cmp"><span>Before</span><div class="bar"><i style="width:${s.pre}%;background:var(--muted)"></i></div><b>${s.pre}%</b></div>
-      <div class="cmp"><span>After</span><div class="bar"><i style="width:${s.post}%;background:var(--teal)"></i></div><b>${s.post}%</b></div>`).join('')}
-  </section>
-  <section class="card fade"><h3>Recent plays</h3>
-    <table><thead><tr><th>Name</th><th>Quiz</th><th>Saved</th><th>Score</th></tr></thead><tbody>
-    ${runs.slice(-10).reverse().map(r=>`<tr><td>${esc(r.name||'—')}</td><td>${r.pre} → ${r.post}</td><td>${R(r.saved)}</td><td>${r.score}</td></tr>`).join('')}
-    </tbody></table></section>`:''}
-  <div class="row"><button class="btn primary" id="again">${n?'New player':'Start a game'}</button>${n?'<button class="btn ghost" id="clear">Clear data</button>':''}</div>`;
 }
 };
 
@@ -279,95 +247,13 @@ function badges(){
 }
 
 
-/* ---------- storage + facilitator login ----------
-   Served by server.py  -> results go to the shared database; login is checked on the server.
-   Opened any other way -> offline demo: results stay in this browser, demo login below. */
+/* ---------- saving: the Run outbox (choko-runs.js) sends finished games to the server ----------
+   Facilitators see results on the Facilitator page (facilitator.html), which also handles two-factor login. */
 const GAME_ID='budget-month';
-const DEMO_USER='admin', DEMO_PASS='p4ssw0rd'; // offline demo only; the server has its own users
-let API=false, AUTH=false, ME='', loginErr='', REMOTE=[], dashMsg='';
-const _localLoad=loadRuns, _localSave=saveRun;
-function _localClear(){ try{ localStorage.removeItem(KEY); }catch(e){} }
-async function api(path,opt){
-  const r=await fetch(path,Object.assign({credentials:'same-origin',headers:{'Content-Type':'application/json'}},opt||{}));
-  let j=null; try{ j=await r.json(); }catch(e){}
-  if(!r.ok){ const err=new Error((j&&j.error)||r.statusText); err.status=r.status; throw err; }
-  return j;
-}
-loadRuns=function(){ return API?REMOTE:_localLoad(); };
-const OUTBOX='moneymoves_outbox_v1';
-function onServerOrigin(){ try{ return localStorage.getItem('moneymoves_server_origin')===location.origin; }catch(e){ return false; } }
-function queueOut(r){ try{ const q=JSON.parse(localStorage.getItem(OUTBOX)||'[]'); q.push({game:GAME_ID,name:r.name||'',data:r}); localStorage.setItem(OUTBOX,JSON.stringify(q)); }catch(e){} }
-async function flushOutbox(){
-  let q=[]; try{ q=JSON.parse(localStorage.getItem(OUTBOX)||'[]'); }catch(e){}
-  if(!q.length) return; const keep=[];
-  for(const it of q){ try{ await api('/api/runs',{method:'POST',body:JSON.stringify(it)}); }catch(e){ keep.push(it); } }
-  try{ localStorage.setItem(OUTBOX,JSON.stringify(keep)); }catch(e){}
-}
 saveRun=function(r){
-  if(!API){ _localSave(r); if(onServerOrigin()) queueOut(r); return; }   // offline on our server: upload later
-  api('/api/runs',{method:'POST',body:JSON.stringify({game:GAME_ID,name:r.name||'',data:r})})
-    .catch(()=>{ _localSave(r); queueOut(r); });
+  try{ const a=loadRuns(); a.push(r); localStorage.setItem(KEY,JSON.stringify(a)); }catch(e){}   // this device's copy (Facilitator page offline demo)
+  if(window.ChokoRuns) window.ChokoRuns.finish(GAME_ID, r);
 };
-async function refreshRuns(){
-  if(!API||!AUTH) return;
-  try{ const j=await api('/api/runs?game='+GAME_ID); REMOTE=j.runs.map(x=>Object.assign({},x.data,{name:x.name})); dashMsg=''; }
-  catch(e){ if(e.status===401){ AUTH=false; loginErr='Your session ended. Please log in again.'; } else dashMsg='Could not load results from the server.'; }
-}
-function clearAllRuns(){
-  if(!API){ _localClear(); render(); return; }
-  api('/api/runs?game='+GAME_ID,{method:'DELETE'}).then(()=>{ REMOTE=[]; render(); })
-    .catch(e=>{ dashMsg='Could not clear results: '+e.message; render(); });
-}
-(async()=>{
-  try{
-    const ctl=new AbortController(); const tm=setTimeout(()=>ctl.abort(),2500);
-    const r=await fetch('/api/health',{signal:ctl.signal,credentials:'same-origin'}); clearTimeout(tm);
-    const j=await r.json(); API=!!(j&&j.app==='moneymoves');
-  }catch(e){ API=false; }
-  if(API){ try{ localStorage.setItem('moneymoves_server_origin',location.origin); }catch(e){} flushOutbox(); try{ const me=await api('/api/me'); AUTH=true; ME=me.username; await refreshRuns(); }catch(e){} if(S.screen==='dash') render(); }
-})();
-const _dashView=V.dash;
-V.dash=function(){
-  if(!AUTH) return `<section class="card fade" style="max-width:420px;margin:0 auto">
-    <span class="tag">Facilitator view</span><h2>Log in</h2>
-    <p class="muted small">For teachers and programme staff only.${API?'':' <b>Offline demo mode.</b>'}</p>
-    <form id="loginForm" autocomplete="off">
-      <label class="small" style="font-weight:800" for="lu">Username</label>
-      <input type="text" id="lu" autocapitalize="off" spellcheck="false" style="margin:4px 0 12px">
-      <label class="small" style="font-weight:800" for="lp">Password</label>
-      <input type="password" id="lp" style="margin:4px 0 12px;width:100%;padding:12px 14px;border-radius:12px;border:2px solid var(--line);font:inherit;font-weight:700">
-      ${loginErr?`<div class="warn" style="margin:0 0 12px">${loginErr}</div>`:''}
-      <button class="btn teal block" type="submit">Log in →</button>
-    </form>
-    <p style="text-align:center;margin-top:12px"><button class="linkbtn" id="loginBack">← Back to the game</button></p>
-  </section>`;
-  const banner = API
-    ? `<div class="tip small" style="margin:0 0 12px">🟢 Connected to the Choko server · signed in as <b>${esc(ME)}</b> · results from every device. <a href="/api/runs.csv?game=${GAME_ID}">Download CSV</a></div>`
-    : (onServerOrigin()
-        ? `<div class="warn small" style="margin:0 0 12px">📴 You're offline. Showing plays from this device. New results will upload when the server is reachable again.</div>`
-        : `<div class="warn small" style="margin:0 0 12px">Offline demo mode: showing plays from this device only. Run server.py to collect results from every device.</div>`);
-  return banner + (dashMsg?`<div class="warn" style="margin:0 0 12px">${esc(dashMsg)}</div>`:'') + _dashView()
-    + `<p style="text-align:center;margin-top:12px"><button class="linkbtn" id="logout">Log out</button></p>`;
-};
-app.addEventListener('submit',async e=>{
-  if(e.target.id!=='loginForm') return;
-  e.preventDefault();
-  const u=(document.getElementById('lu').value||'').trim(), p=document.getElementById('lp').value||'';
-  if(API){
-    try{ const j=await api('/api/login',{method:'POST',body:JSON.stringify({username:u,password:p})}); AUTH=true; ME=j.username; loginErr=''; await refreshRuns(); }
-    catch(err){ loginErr = err.status===429 ? 'Too many attempts. Wait 5 minutes and try again.' : 'Wrong username or password.'; }
-  } else {
-    if(u===DEMO_USER && p===DEMO_PASS){ AUTH=true; ME=u; loginErr=''; } else loginErr='Wrong username or password.';
-  }
-  render(); if(!AUTH){ const el=document.getElementById('lp'); el&&el.focus(); }
-});
-app.addEventListener('click',e=>{
-  const t=e.target.closest('button'); if(!t) return;
-  if(t.id==='logout'){ if(API) api('/api/logout',{method:'POST'}).catch(()=>{}); AUTH=false; ME=''; REMOTE=[]; loginErr=''; render(); }
-  if(t.id==='loginBack'){ loginErr=''; S.screen='home'; render(); }
-  if(t.id==='toDash' && API && AUTH) refreshRuns().then(()=>{ if(S.screen==='dash') render(); });
-});
-document.getElementById('dashLink').addEventListener('click',()=>{ if(API&&AUTH) refreshRuns().then(()=>{ if(S.screen==='dash') render(); }); });
 
 function render(){
   const v = S.screen==='prequiz'||S.screen==='postquiz' ? 'quiz' : S.screen;
@@ -467,8 +353,7 @@ app.addEventListener('click',e=>{
   if(t.id==='enext'){ nextEvent(); return; }
   if(t.id==='toPost'){ S.qi=0; go('postquiz'); return; }
   if(t.id==='again'){ const n=S.name; fresh(); S.name=n; go('home'); return; }
-  if(t.id==='toDash'){ go('dash'); return; }
-  if(t.id==='clear'){ clearAllRuns(); return; }
+  if(t.id==='toDash'){ location.href='facilitator.html'; return; }
 });
 app.addEventListener('input',e=>{
   const k=e.target.dataset && e.target.dataset.r; if(!k) return;
@@ -483,11 +368,11 @@ app.addEventListener('input',e=>{
 /* save / resume (used by finlit-profile.js for the Back button) */
 window.FinLitGame={
   where:()=>S.screen==='week'?'Week '+S.week:({prequiz:'Quiz before',setup:'Choosing a plan',postquiz:'Quiz after'}[S.screen]||S.screen),
-  inProgress:()=>!['home','summary','dash','login'].includes(S.screen),
+  inProgress:()=>!['home','summary'].includes(S.screen),
   save:()=>({S:JSON.parse(JSON.stringify(S)), F:JSON.parse(JSON.stringify(F))}),
   restore:st=>{ S=st.S; F=st.F; const sc=S.screen; S.screen='x'; applyDiff(S.diff||'easy'); S.screen=sc; render(); },
   onDifficulty:d=>{ if(S.screen==='home'){ applyDiff(d); render(); } }
 };
-$('#dashLink').addEventListener('click',()=>go('dash'));
+$('#dashLink').addEventListener('click',()=>{ location.href='facilitator.html'; });
 render();
 })();

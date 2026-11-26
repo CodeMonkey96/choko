@@ -50,9 +50,10 @@ Stop the server with `Ctrl+C`.
 ```bash
 python3 -m unittest discover -s tests/server -t .   # server: real routes, in-memory database
 node --test "tests/front/*.test.mjs"                 # browser scripts, in a fake browser (Node 18+)
+node --test "tests/browser/*.test.mjs"               # real games in headless Chrome against a temporary server (Node 22+, Google Chrome)
 ```
 
-Neither touches `data/moneymoves.db`, and neither needs any installs.
+None of them touch `data/moneymoves.db`, and none need any installs. The browser tests skip themselves if Chrome isn't found; point them at it with `CHROME=/path/to/chrome`.
 
 ### Let other devices on your network play (e.g. a classroom)
 
@@ -87,7 +88,7 @@ The Facilitator view shows a green "Connected to the Choko server" banner when i
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
 | GET | `/api/health` | – | Is the server up? |
-| POST | `/api/runs` | – | Save a completed game `{game, name, data}` |
+| POST | `/api/runs` | – | Save a completed game `{game, name, data, profile_id?, class_code?, run_id?}`. `run_id` (8–64 letters, digits, `-` or `_`, made on the device) makes retries safe: a repeat returns `200 {"ok": true, "id": …, "duplicate": true}`, is not saved again and doesn't count towards the rate limit. A missing or malformed `run_id` is ignored and the run is saved as a new one (`201`). |
 | POST | `/api/login` | – | `{username, password}` → session cookie |
 | POST | `/api/logout` | session | End session |
 | GET | `/api/me` | session | Who's logged in |

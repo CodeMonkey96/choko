@@ -1,6 +1,6 @@
 import sqlite3
 import unittest
-from tests.server.harness import ChokoTestServer
+from tests.server.harness import ChokoTestServer, server
 
 RUN = {"game": "bank-match", "name": "Lerato", "class_code": "FIN89", "data": {"score": 42}}
 
@@ -25,13 +25,34 @@ class SaveRunTest(unittest.TestCase):
         self.assertEqual((a, b), (201, 201))
         self.assertEqual(len(runs), 2)
 
-    def test_a_malformed_run_id_is_refused(self):
+    def test_a_run_with_a_malformed_id_is_still_saved_once_without_it(self):
+        # Refusing it would leave the device retrying the same upload forever.
         with ChokoTestServer() as srv:
             status, _ = srv.post("/api/runs", dict(RUN, run_id="bad id; drop"))
             srv.login_as_admin()
             runs = srv.runs("bank-match")
-        self.assertEqual(status, 400)
-        self.assertEqual(runs, [])
+        self.assertEqual(status, 201)
+        self.assertEqual(len(runs), 1)
+
+    def test_the_learner_on_the_run_is_kept_whoever_is_signed_in(self):
+        with ChokoTestServer() as srv:
+            _, joined = srv.post("/api/join", {"code": "FIN89", "name": "Thandi", "pin": "4817"})
+            srv.login_as_admin()
+            srv.post("/api/runs", {"game": "bank-match", "profile_id": joined["id"], "run_id": "r-0003-abcdef",
+                                   "data": {"score": 9}})
+            runs = srv.runs("bank-match")
+        self.assertEqual([(r["profile_id"], r["name"]) for r in runs], [(joined["id"], "Thandi")])
+
+    def test_repeated_uploads_do_not_use_up_the_rate_limit(self):
+        # A classroom shares one IP, so a device catching up on a backlog must not be slowed by repeats.
+        saved = server.RUNS_PER_MINUTE
+        server.RUNS_PER_MINUTE = 2
+        try:
+            with ChokoTestServer() as srv:
+                statuses = [srv.post("/api/runs", dict(RUN, run_id="r-0004-abcdef"))[0] for _ in range(4)]
+        finally:
+            server.RUNS_PER_MINUTE = saved
+        self.assertNotIn(429, statuses)
 
     def test_an_existing_database_upgrades_and_keeps_its_runs(self):
         old = sqlite3.connect(":memory:", check_same_thread=False)

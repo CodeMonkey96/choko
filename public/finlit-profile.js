@@ -44,8 +44,8 @@ window.fetch=function(url,opt){
   try{
     if(typeof url==="string" && url.indexOf("/api/runs")===0 && opt && (opt.method||"").toUpperCase()==="POST" && opt.body){
       const p=P.get(), b=JSON.parse(opt.body);
-      if(p && p.id && !p.offline){ b.profile_id=p.id; b.class_code=p.code; if(!b.name) b.name=p.name; }
-      if(b.game){ try{ localStorage.removeItem(P.saveKey(b.game)); }catch(e){} }
+      if(p && p.id && !p.offline && !b.profile_id){ b.profile_id=p.id; b.class_code=p.code; if(!b.name) b.name=p.name; }   // a run from the Run outbox already names who played
+      if(b.game && (!b.profile_id || !p || b.profile_id===p.id)){ try{ localStorage.removeItem(P.saveKey(b.game)); }catch(e){} }   // only the player who finished it
       isRun=!!(p && p.id && !p.offline);
       if(!flushing && b.game && b.game===GAME && !sumUpDone){ sumUpNow=true; sumUpDone=true; }
       opt=Object.assign({},opt,{body:JSON.stringify(b)});

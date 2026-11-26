@@ -223,7 +223,7 @@ def init_db(con):
     rcols = [r[1] for r in con.execute("PRAGMA table_info(runs)")]
     if "profile_id" not in rcols:
         con.execute("ALTER TABLE runs ADD COLUMN profile_id TEXT NOT NULL DEFAULT ''")
-    if "run_id" not in rcols:   # run outbox: a device-made id per finished run, so a retried upload is saved once
+    if "run_id" not in rcols:   # v17: run outbox, a device-made id per finished run, so a retried upload is saved once
         con.execute("ALTER TABLE runs ADD COLUMN run_id TEXT NOT NULL DEFAULT ''")
     con.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_runs_run_id ON runs(run_id) WHERE run_id<>''")
     gcols = [r[1] for r in con.execute("PRAGMA table_info(groups)")]
@@ -951,8 +951,6 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_json({"ok": True})
 
         if url.path == "/api/runs":
-            if not limiter.hit("runs:" + self.ip(), RUNS_PER_MINUTE, 60):
-                return self.error(429, "slow down")
             game = body.get("game")
             data = body.get("data")
             if game not in GAMES or not isinstance(data, dict):
@@ -963,13 +961,15 @@ class Handler(SimpleHTTPRequestHandler):
                 klass = ""
             pid = str(body.get("profile_id") or "")
             run_id = str(body.get("run_id") or "")
-            if run_id and not RUN_ID_RE.match(run_id):
-                return self.error(400, "invalid run id")
+            if not RUN_ID_RE.match(run_id):
+                run_id = ""   # missing or malformed: save the run without one rather than refuse it (a refusal would be retried forever)
             with _db_lock:
                 if run_id:
                     seen = self.con.execute("SELECT id FROM runs WHERE run_id=?", (run_id,)).fetchone()
-                    if seen:   # already saved: a retry from the device's outbox
+                    if seen:   # already saved: a retry from the device's outbox, so it doesn't count towards the rate limit
                         return self.send_json({"ok": True, "id": seen["id"], "duplicate": True})
+                if not limiter.hit("runs:" + self.ip(), RUNS_PER_MINUTE, 60):
+                    return self.error(429, "slow down")
                 prof = self.con.execute("SELECT id, name, group_code FROM profiles WHERE id=?", (pid,)).fetchone() if PROFILE_RE.match(pid) else None
                 if prof:
                     name = name or prof["name"]
