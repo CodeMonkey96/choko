@@ -117,6 +117,7 @@ AGES = {"junior": "Grade 4–7", "middle": "Grade 8–9", "senior": "Grade 10–
 DEFAULT_CODES = [("FIN47", "junior"), ("FIN89", "middle"), ("FIN1012", "senior")]
 CODE_RE = re.compile(r"^[A-Z0-9]{3,12}$")
 PROFILE_RE = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
+RUN_ID_RE = re.compile(r"^[A-Za-z0-9_-]{8,64}$")
 INACTIVE_DAYS = 730           # cleanup: learners not seen for 2 years
 AUDIT_DAYS = 400              # cleanup: keep the security log a bit over a year
 ACTIVITY_TYPES = {"join", "open", "resume", "restart", "exit", "finish", "leave", "predict", "note", "quest", "hint"}
@@ -222,6 +223,9 @@ def init_db(con):
     rcols = [r[1] for r in con.execute("PRAGMA table_info(runs)")]
     if "profile_id" not in rcols:
         con.execute("ALTER TABLE runs ADD COLUMN profile_id TEXT NOT NULL DEFAULT ''")
+    if "run_id" not in rcols:   # run outbox: a device-made id per finished run, so a retried upload is saved once
+        con.execute("ALTER TABLE runs ADD COLUMN run_id TEXT NOT NULL DEFAULT ''")
+    con.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_runs_run_id ON runs(run_id) WHERE run_id<>''")
     gcols = [r[1] for r in con.execute("PRAGMA table_info(groups)")]
     if "difficulty" not in gcols:   # v9: per-game difficulty set by facilitators, {"bank-match": "easy", ...}
         con.execute("ALTER TABLE groups ADD COLUMN difficulty TEXT NOT NULL DEFAULT '{}'")
@@ -958,13 +962,20 @@ class Handler(SimpleHTTPRequestHandler):
             if not CLASS_RE.match(klass):
                 klass = ""
             pid = str(body.get("profile_id") or "")
+            run_id = str(body.get("run_id") or "")
+            if run_id and not RUN_ID_RE.match(run_id):
+                return self.error(400, "invalid run id")
             with _db_lock:
+                if run_id:
+                    seen = self.con.execute("SELECT id FROM runs WHERE run_id=?", (run_id,)).fetchone()
+                    if seen:   # already saved: a retry from the device's outbox
+                        return self.send_json({"ok": True, "id": seen["id"], "duplicate": True})
                 prof = self.con.execute("SELECT id, name, group_code FROM profiles WHERE id=?", (pid,)).fetchone() if PROFILE_RE.match(pid) else None
                 if prof:
                     name = name or prof["name"]
                     klass = prof["group_code"]
-                cur = self.con.execute("INSERT INTO runs(game,player_name,class_code,data,created_at,profile_id) VALUES(?,?,?,?,?,?)",
-                                       (game, name, klass, json.dumps(data), now_iso(), prof["id"] if prof else ""))
+                cur = self.con.execute("INSERT INTO runs(game,player_name,class_code,data,created_at,profile_id,run_id) VALUES(?,?,?,?,?,?,?)",
+                                       (game, name, klass, json.dumps(data), now_iso(), prof["id"] if prof else "", run_id))
                 if prof:
                     detail = {k: data.get(k) for k in ("score", "health", "credit", "nw", "usedShark", "level") if k in data}
                     self.con.execute("INSERT INTO activity(profile_id,type,game,detail,at) VALUES(?,?,?,?,?)",

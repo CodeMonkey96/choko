@@ -45,6 +45,15 @@ python3 server.py set-password admin
 
 Stop the server with `Ctrl+C`.
 
+### Run the tests
+
+```bash
+python3 -m unittest discover -s tests/server -t .   # server: real routes, in-memory database
+node --test "tests/front/*.test.mjs"                 # browser scripts, in a fake browser (Node 18+)
+```
+
+Neither touches `data/moneymoves.db`, and neither needs any installs.
+
 ### Let other devices on your network play (e.g. a classroom)
 
 ```bash
