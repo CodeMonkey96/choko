@@ -162,12 +162,20 @@ function codesView(){
     ${newTpl?`<div class="newrow"><input type="text" id="cname" maxlength="40" placeholder="Class name, e.g. Grade 7B" aria-label="Class name"><input type="text" id="cschool" maxlength="60" placeholder="School (optional)" aria-label="School (optional)"><button class="btn primary" id="create">Create class</button></div>`:""}
     ${saved?`<p class="ok">✓ ${saved}</p>`:""}</section>
   <section class="card"><h2>🔑 ${ROLE==="sudo"?"All classes":"My classes"} (${GROUPS.length})</h2>
-    ${GROUPS.length?`<div class="tw"><table><tr><th>Code</th><th>Class</th><th>Players</th><th>Term course</th><th>All games</th>${GAMES.map(g=>`<th>${g.ic} ${g.n}</th>`).join("")}<th></th></tr>
-    ${GROUPS.map(gr=>`<tr><td><b style="font-size:1.15rem;letter-spacing:.08em">${esc(gr.code)}</b></td><td><b>${esc(gr.name||gr.label)}</b><br><span class="muted">${esc(gr.label)}${gr.school?" · "+esc(gr.school):""}${ROLE==="sudo"&&gr.owner?" · "+esc(gr.owner):""}</span></td><td>${gr.players}</td>
-      <td>${courseSel(gr)}</td>
-      <td><select data-code="${esc(gr.code)}" data-game="*"><option value="">Set all…</option>${Object.entries(DL).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></td>
-      ${GAMES.map(g=>`<td><select data-code="${esc(gr.code)}" data-game="${g.id}">${Object.entries(DL).map(([k,v])=>`<option value="${k}" ${(gr.difficulty||{})[g.id]===k?"selected":""}>${v}</option>`).join("")}</select></td>`).join("")}
-      <td><button class="btn" data-print="${esc(gr.code)}">🖨 Code card</button>${ROLE==="sudo"?` <button class="btn ghost" data-del="${esc(gr.code)}">Delete</button>`:""}</td></tr>`).join("")}</table></div>`
+    ${GROUPS.length?`<div class="classlist">${GROUPS.map(gr=>`<div class="classrow">
+      <div class="cc-head">
+        <div><span class="cc-code">${esc(gr.code)}</span><b>${esc(gr.name||gr.label)}</b>
+          <div class="muted cc-meta">${esc(gr.label)}${gr.school?" · "+esc(gr.school):""}${ROLE==="sudo"&&gr.owner?" · "+esc(gr.owner):""}</div>
+        </div>
+        <span class="tag">👥 ${gr.players}</span>
+      </div>
+      <div class="cc-row">${courseSel(gr)}</div>
+      <div class="cc-settings">
+        <span class="cc-diff" title="Set all games"><span aria-hidden="true">⚙️</span><select data-code="${esc(gr.code)}" data-game="*" aria-label="Set difficulty for all games"><option value="">Set all…</option>${Object.entries(DL).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></span>
+        ${GAMES.map(g=>`<span class="cc-diff" title="${esc(g.n)}"><span aria-hidden="true">${g.ic}</span><select data-code="${esc(gr.code)}" data-game="${g.id}" aria-label="${esc(g.n)} difficulty">${Object.entries(DL).map(([k,v])=>`<option value="${k}" ${(gr.difficulty||{})[g.id]===k?"selected":""}>${v}</option>`).join("")}</select></span>`).join("")}
+      </div>
+      <div class="cc-actions"><button class="btn" data-print="${esc(gr.code)}">🖨 Code card</button>${ROLE==="sudo"?` <button class="btn ghost" data-del="${esc(gr.code)}">Delete</button>`:""}</div>
+    </div>`).join("")}</div>`
     :`<p class="muted">No classes yet. Create one above.</p>`}
     <h3>Term courses</h3>
     <p class="muted">Each class follows a course for the school term: a few games and playgrounds to focus on. Learners see it on their quest map, with those stops marked "This term". By default it follows the 2026 school calendar; pick a term to override it.</p>
