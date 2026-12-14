@@ -171,8 +171,8 @@ function codesView(){
       </div>
       <div class="cc-row">${courseSel(gr)}</div>
       <div class="cc-settings">
-        <span class="cc-diff" title="Set all games"><span aria-hidden="true">⚙️</span><select data-code="${esc(gr.code)}" data-game="*" aria-label="Set difficulty for all games"><option value="">Set all…</option>${Object.entries(DL).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></span>
-        ${GAMES.map(g=>`<span class="cc-diff" title="${esc(g.n)}"><span aria-hidden="true">${g.ic}</span><select data-code="${esc(gr.code)}" data-game="${g.id}" aria-label="${esc(g.n)} difficulty">${Object.entries(DL).map(([k,v])=>`<option value="${k}" ${(gr.difficulty||{})[g.id]===k?"selected":""}>${v}</option>`).join("")}</select></span>`).join("")}
+        <span class="cc-diff" data-tip="Set all games"><span aria-hidden="true">⚙️</span><select data-code="${esc(gr.code)}" data-game="*" aria-label="Set difficulty for all games"><option value="">Set all…</option>${Object.entries(DL).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></span>
+        ${GAMES.map(g=>`<span class="cc-diff" data-tip="${esc(g.n)}"><span aria-hidden="true">${g.ic}</span><select data-code="${esc(gr.code)}" data-game="${g.id}" aria-label="${esc(g.n)} difficulty">${Object.entries(DL).map(([k,v])=>`<option value="${k}" ${(gr.difficulty||{})[g.id]===k?"selected":""}>${v}</option>`).join("")}</select></span>`).join("")}
       </div>
       <div class="cc-actions"><button class="btn" data-print="${esc(gr.code)}">🖨 Code card</button>${ROLE==="sudo"?` <button class="btn ghost" data-del="${esc(gr.code)}">Delete</button>`:""}</div>
     </div>`).join("")}</div>`
