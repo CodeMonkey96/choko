@@ -79,7 +79,7 @@ function resultsView(){
   return `
     <section class="card"><h1>Results: all games</h1>
       <div class="filters"><input type="text" id="cls" placeholder="Class code e.g. GR10A" value="${esc(klass)}"><input type="text" id="q" placeholder="Search a name" value="${esc(q)}">
-      <button class="btn" id="refresh">↻ Refresh</button>${API?`<a class="btn" style="text-decoration:none" href="/api/runs.csv${sel!=="all"?"?game="+sel:""}">⬇ Download CSV${cur?" ("+esc(cur.n)+")":" (all games)"}</a>`:""}</div>
+      <button class="btn" id="refresh">↻ Refresh</button>${API&&ROLE==="sudo"?`<a class="btn" style="text-decoration:none" href="/api/runs.csv${sel!=="all"?"?game="+sel:""}">⬇ Download CSV${cur?" ("+esc(cur.n)+")":" (all games)"}</a>`:""}</div>
       ${err?`<p class="err">${esc(err)}</p>`:""}
     </section>
     <div class="kpis" style="margin-bottom:14px">
@@ -142,8 +142,8 @@ function dashboardView(){
         ${flags.length?`<ul class="flags">${flags.slice(0,10).map(f=>`<li><b>${esc(f[0])}</b> <span class="muted">${esc(f[1])}</span><br>${f[2]}</li>`).join("")}</ul>${flags.length>10?`<p class="muted">+${flags.length-10} more</p>`:""}`:'<p class="muted">Nobody flagged right now. 👍</p>'}</section>
     </div>
     <section class="card"><h2>🏆 Learner progress</h2><p class="muted">Levels and badges come from every game a learner finishes. Print a certificate to hand out.</p>${pinMsg?`<p class="ok">${esc(pinMsg)}</p>`:""}<p class="muted" style="font-size:.85rem">🔐 Each learner has a secret PIN (Grade 4–7: three pictures) so nobody can play as someone else. If a learner forgets it or it gets locked after 5 wrong tries, press Reset.</p>
-      ${players.length?`<div class="tw"><table><tr><th>Learner</th><th>Class</th><th>Level</th><th>XP</th><th>Badges</th><th>Finished</th><th>Last seen</th><th>PIN</th><th></th></tr>
-      ${players.slice().sort((a,b)=>(b.xp||0)-(a.xp||0)).map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.group_code)}</td><td>${p.level||1} · ${esc(p.levelName||"")}</td><td>${p.xp||0}</td><td>🏅 ${p.badges||0}</td><td>${p.finishes}</td><td class="muted">${when({created_at:p.last_seen,data:{}})}</td>
+      ${players.length?`<div class="tw"><table><tr><th>Learner</th><th>Class</th><th>Grade</th><th>Age</th><th>Level</th><th>XP</th><th>Badges</th><th>Finished</th><th>Last seen</th><th>PIN</th><th></th></tr>
+      ${players.slice().sort((a,b)=>(b.xp||0)-(a.xp||0)).map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.group_code)}</td><td>${p.grade||"–"}</td><td>${p.age_years||"–"}</td><td>${p.level||1} · ${esc(p.levelName||"")}</td><td>${p.xp||0}</td><td>🏅 ${p.badges||0}</td><td>${p.finishes}</td><td class="muted">${when({created_at:p.last_seen,data:{}})}</td>
         <td>${p.locked?'<span class="bad">🔒 Locked</span> ':p.has_pin?'✅ ':'<span class="muted">Not set</span> '}${p.has_pin||p.locked?`<button class="btn ghost" style="padding:4px 8px" data-pinreset="${esc(p.id)}" data-pinname="${esc(p.name)}">Reset</button>`:""}</td>
         <td>${p.finishes?`<a class="btn" style="text-decoration:none;padding:6px 10px" target="_blank" href="certificate.html?p=${encodeURIComponent(p.id)}">🎓 Certificate</a>`:""}</td></tr>`).join("")}</table></div>`:'<p class="muted">No learners yet.</p>'}</section>
     <section class="card"><h2>⏱️ Recent activity</h2>${recent.length?`<ul class="feed">${recent.map(a=>`<li><b>${esc(a.name)}</b> ${VERB[a.type]||a.type} ${a.game?((GAMES.find(g=>g.id===a.game)||{}).n||a.game):""} <span class="muted">· ${esc(a.group_code)} · ${when({created_at:a.at,data:{}})}</span></li>`).join("")}</ul>`:'<p class="muted">No activity yet.</p>'}</section>`;
@@ -167,7 +167,7 @@ function codesView(){
       <td>${courseSel(gr)}</td>
       <td><select data-code="${esc(gr.code)}" data-game="*"><option value="">Set all…</option>${Object.entries(DL).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></td>
       ${GAMES.map(g=>`<td><select data-code="${esc(gr.code)}" data-game="${g.id}">${Object.entries(DL).map(([k,v])=>`<option value="${k}" ${(gr.difficulty||{})[g.id]===k?"selected":""}>${v}</option>`).join("")}</select></td>`).join("")}
-      <td><button class="btn" data-print="${esc(gr.code)}">🖨 Code card</button> <button class="btn ghost" data-del="${esc(gr.code)}">Delete</button></td></tr>`).join("")}</table></div>`
+      <td><button class="btn" data-print="${esc(gr.code)}">🖨 Code card</button>${ROLE==="sudo"?` <button class="btn ghost" data-del="${esc(gr.code)}">Delete</button>`:""}</td></tr>`).join("")}</table></div>`
     :`<p class="muted">No classes yet. Create one above.</p>`}
     <h3>Term courses</h3>
     <p class="muted">Each class follows a course for the school term: a few games and playgrounds to focus on. Learners see it on their quest map, with those stops marked "This term". By default it follows the 2026 school calendar; pick a term to override it.</p>

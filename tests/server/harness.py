@@ -20,7 +20,8 @@ if ROOT not in sys.path:
 # Set before importing server: it reads these at import time.
 os.environ.setdefault("MM_DB_PATH", os.path.join(tempfile.gettempdir(), "choko-tests-unused.db"))
 ADMIN_PASSWORD = "test-admin-password-123"
-os.environ["MM_ADMIN_PASSWORD"] = ADMIN_PASSWORD
+os.environ["MM_ADMIN_PASSWORD"] = ADMIN_PASSWORD   # makes 'admin' the first HQ (sudo) account
+os.environ["MM_SUDO_2FA"] = "0"                    # tests sign in without an authenticator app; tests that need 2FA switch it on
 
 import server  # noqa: E402
 
@@ -70,6 +71,34 @@ class ChokoTestServer:
 
     def post(self, path, body):
         return self._send("POST", path, body)
+
+    def _send_raw(self, method, path):
+        req = urllib.request.Request(self.base + path, method=method)
+        try:
+            with self.opener.open(req) as r:
+                return r.status
+        except urllib.error.HTTPError as e:
+            return e.code
+
+    def get_status(self, path):
+        """Status only, for routes that don't answer in JSON (e.g. CSV)."""
+        return self._send_raw("GET", path)
+
+    def delete(self, path):
+        return self._send("DELETE", path)
+
+    def logout(self):
+        self.post("/api/logout", {})
+
+    def add_teacher(self, username="teacher1", password="teacher-pass-4821"):
+        """HQ creates a teacher account; returns the password."""
+        status, body = self.post("/api/sudo/users", {"username": username, "password": password})
+        assert status == 201, (status, body)
+        return password
+
+    def login(self, username, password):
+        status, body = self.post("/api/login", {"username": username, "password": password})
+        assert status == 200, (status, body)
 
     def login_as_admin(self):
         status, body = self.post("/api/login", {"username": "admin", "password": ADMIN_PASSWORD})

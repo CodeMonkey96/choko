@@ -8,6 +8,7 @@ Your child's class will use **Choko**, a set of free money games that teach budg
 
 **What Choko keeps about your child**
 - First name or nickname (no surname) and a class code from the teacher
+- Your child's grade and age (in years, not a date of birth), so the teacher can see how each grade and age group is doing
 - Game results (scores, "money health"), quiz answers, stars and badges
 - Short notes your child chooses to write in their "money notebook"
 - When they played

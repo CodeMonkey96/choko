@@ -32,7 +32,7 @@ export async function startChoko() {
   const base = `http://127.0.0.1:${port}`;
   const server = spawn("python3", ["server.py", "--port", String(port)], {
     cwd: ROOT, stdio: "ignore",
-    env: { ...process.env, MM_DB_PATH: join(dir, "test.db"), MM_ADMIN_PASSWORD: "browser-test-password-1" },
+    env: { ...process.env, MM_DB_PATH: join(dir, "test.db"), MM_ADMIN_PASSWORD: "browser-test-password-1", MM_SUDO_2FA: "0" },
   });
   await waitFor(async () => (await fetch(base + "/api/health")).ok);
 
@@ -66,7 +66,7 @@ export async function startChoko() {
     // join through the welcome page's API and sign the learner in on this device, as index.html does
     async signIn(name, code = "FIN89", pin = "4817") {
       const j = await page.eval(`fetch("/api/join",{method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({code:${JSON.stringify(code)},name:${JSON.stringify(name)},pin:${JSON.stringify(pin)}})}).then(r=>r.json())`);
+        body:JSON.stringify({code:${JSON.stringify(code)},name:${JSON.stringify(name)},pin:${JSON.stringify(pin)},grade:9,age_years:14})}).then(r=>r.json())`);
       await page.eval(`localStorage.setItem("finlit_profile", ${JSON.stringify(JSON.stringify({ ...j, offline: false }))});
         localStorage.setItem("moneymoves_server_origin", location.origin); true`);
       return j;

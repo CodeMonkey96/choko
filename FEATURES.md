@@ -3,7 +3,7 @@
 The running record of everything Choko does. Update it whenever a feature is added, changed or removed.
 Status: ✅ built and tested · 🟡 built, needs review (e.g. translations) · 🔜 planned
 
-Last updated: 26 Nov 2026 (v16)
+Last updated: 14 Dec 2026 (v17)
 
 ## 1. Learners
 
@@ -11,7 +11,8 @@ Last updated: 26 Nov 2026 (v16)
 | Feature | Status | Where |
 |---|---|---|
 | Welcome page: class code → first name → pick a game | ✅ | `index.html` |
-| Same name + code = same player; progress follows them | ✅ | `finlit-profile.js`, `/api/join` |
+| Same name + code = same player; progress follows them | ✅ |
+| **Grade and age** picked next to the name (grades limited to the class's age group; age 8–21). Required for new learners, updated when they change; shown to teachers (Learner progress) and HQ (Players, player history) | ✅ v17 | `finlit-profile.js`, `/api/join` |
 | **Secret learner PIN** (4 numbers; Grade 4–7 pick 3 pictures) so nobody can play as a classmate; locks after 5 wrong tries; teacher or HQ can reset it | ✅ v16 | welcome page, Facilitator → Learner progress, HQ |
 | "Switch player" for shared devices | ✅ | `index.html` |
 | Install as an app (Android button, iPhone tips) | ✅ | `manifest.webmanifest` |
@@ -68,7 +69,7 @@ Shared in every game:
 | Difficulty per game per class | ✅ |
 | **Term course per class** (follow the school calendar, or pick a term) | ✅ v13 |
 | Dashboard: players, activity, quiz gain, health bands, "needs attention" list | ✅ |
-| Results per game with filters and CSV | ✅ |
+| Results per game with filters (CSV download is HQ only from v17) | ✅ |
 | Learner progress, levels and certificates | ✅ |
 | CAPS lesson packs, one per game | ✅ `lessons.html` |
 | One-page pilot report for banks (blank "Prepared for/by", checked before printing) | ✅ `report.html` |
@@ -98,6 +99,8 @@ Shared in every game:
 | Delete one learner's data from HQ (POPIA request) | ✅ |
 | Encrypted backups + restore commands; data clean-up after 2 years | ✅ |
 | CSV formula-injection protection | ✅ |
+| **Exports and deletes are HQ only** (CSV, clear results, delete class, funnel); teachers keep their own-class logins | ✅ v17 |
+| **No default account**: first account is HQ via `add-sudo`; server refuses to start online if HQ 2FA is off, there's no HQ account, or a default password is left | ✅ v17 |
 | Hosting guide (Cloudflare Tunnel), POPIA steps, incident plan, parent consent template | ✅ `SECURITY.md`, `docs/` |
 | All scripts in files; browser runs only Choko's own scripts (strict CSP) | ✅ v16 |
 | Release build: minified, copyright-stamped code (`tools/build_release.py`), LICENSE, robots.txt blocking AI crawlers | ✅ v16 |
@@ -127,6 +130,7 @@ Shared in every game:
 - A 2027 term calendar once DBE publishes Terms 2–4
 
 ## Change log
+- **v17 (14 Dec 2026):** grade and age on the welcome page, visible to teachers and HQ; hardening before hosting: no default account, exports and deletes HQ only, teachers no longer delete classes (HQ does), start-up refuses unsafe online settings. Backend stays Python + SQLite; PocketBase is a later migration.
 - **v16 (26 Nov 2026):** learner PINs (fixes playing as someone else), JSE Climb research desk by difficulty, The Year joins the main sign-in and language, all scripts moved into files with a strict CSP, release build + LICENSE + robots.txt for copy protection.
 - **v15 (26 Nov 2026):** security: two-factor login, password rules, per-user lockouts, hashed sessions, security headers, security log, learner data deletion, encrypted backups, clean-up, SECURITY.md hosting/POPIA/incident guide, parent consent template.
 - **v14 (26 Nov 2026):** full language coverage for learners (auto-translates page content from dictionaries; game stories, choices, quizzes, Tlou, playgrounds, quest map, certificate); translation source files for native speakers; divider on the home page between games and the quest map/playgrounds.

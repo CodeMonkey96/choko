@@ -16,16 +16,17 @@ Choko holds learners' first names, class codes, game results and notebook notes.
 | Sessions | Random 256-bit tokens, stored only as SHA-256 hashes (a stolen database can't be used to log in); cookies are HttpOnly + SameSite=Strict (+ Secure on HTTPS); facilitators 8 h, HQ 4 h; password reset or "switch off" logs the person out everywhere |
 | Browser protections | Content-Security-Policy (scripts and connections only from Choko itself), no framing (clickjacking), no MIME sniffing, Permissions-Policy (no camera/mic/location), HSTS on HTTPS, no folder listings, no hidden files |
 | Requests | Cross-site writes blocked (Origin check), 32 KB request limit, strict input checks, SQL always parameterised, output always escaped |
-| Exports | CSV files are protected against spreadsheet formula injection |
+| Exports and deletes | HQ (sudo, with 2FA) only: CSV downloads, clearing results, deleting classes or learners. Teachers see only their own classes and can't export or delete. CSV files are protected against spreadsheet formula injection |
+| No default account | A new database has no accounts until you run `add-sudo`. With `MM_SECURE_COOKIES=1` the server won't start if HQ 2FA is off, there's no HQ account, or any account still has the old default password |
 | Security log | Every sign-in, failed sign-in, 2FA event, password reset, account change, class move, export, deletion and backup, shown in HQ → 🛡️ Security and `python3 server.py audit` |
-| Learner privacy | Only a first name + class code; the learner's profile ID is a long random secret; notebook notes are never translated or shared |
+| Learner privacy | Only a first name, class code, grade and age in years (no date of birth); the learner's profile ID is a long random secret; notebook notes are never translated or shared |
 | Files | Database and backups readable only by the account running Choko |
 
 ---
 
 ## 2. Before going live (checklist)
 
-- [ ] **Change the admin password**: `python3 server.py set-password admin` (the server warns at start-up while the old default is still set)
+- [ ] Old `admin` teacher account from the prototype: give it a strong password (`python3 server.py set-password admin`) or delete it (`python3 server.py delete-user admin`)
 - [ ] Create your own HQ account: `python3 server.py add-sudo yourname`, sign in at `/hq.html` and set up two-factor
 - [ ] Host behind HTTPS (section 3) and set `MM_SECURE_COOKIES=1` and `MM_TRUST_PROXY=1`
 - [ ] Set `MM_BACKUP_PASSWORD`, store it in a password manager, and schedule backups (section 4)
@@ -69,7 +70,7 @@ python3 server.py --host 127.0.0.1 --port 8000
 cloudflared tunnel run choko                 # or: sudo cloudflared service install  (starts with the machine)
 ```
 
-**Extra lock on HQ (recommended):** in Cloudflare Zero Trust → Access → Applications, add a *self-hosted* application for `app.choko.co.za/hq.html` and `app.choko.co.za/api/sudo/*`, allowed only for your email address. Then even a stolen HQ password plus code isn't enough without your email login.
+**Extra lock on HQ (recommended):** in Cloudflare Zero Trust → Access → Applications, add a *self-hosted* application for `app.choko.co.za/hq.html`, `app.choko.co.za/api/sudo/*`, `app.choko.co.za/api/runs.csv` and `app.choko.co.za/api/funnel`, allowed only for your email address. Then even a stolen HQ password plus code isn't enough without your email login.
 
 **The machine itself**
 - Create a separate macOS user (e.g. `choko`) that runs the server and owns the folder; don't run it as an admin

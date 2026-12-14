@@ -4,7 +4,7 @@ Use this to run a 45–60 minute playtest with 4–10 teens (ages 13–17). The 
 
 ## Before the session
 
-- **Consent (POPIA):** players are minors. Get written consent from a parent or guardian, explain what you collect (a first name or nickname, game choices and quiz answers) and why, and how long you'll keep it. Let players use a nickname.
+- **Consent (POPIA):** players are minors. Get written consent from a parent or guardian, explain what you collect (a first name or nickname, grade and age, game choices and quiz answers) and why, and how long you'll keep it. Let players use a nickname.
 - **Set up:** run `python3 server.py --host 0.0.0.0` on a laptop and connect the players' phones to the same Wi-Fi. Check that `http://<laptop-IP>:8000` opens on one phone.
 - **Choose a class code and a year code**, e.g. class `PT01` and year code `PT01-YEAR`. Everyone plays the same year, so you can compare.
 - Print this page or keep it open for notes.

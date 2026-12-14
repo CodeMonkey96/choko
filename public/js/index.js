@@ -12,6 +12,8 @@ const GAMES=[
 ];
 const next=new URLSearchParams(location.search).get('next');
 let step=P.get()?'games':'code', group=null, err='', busy=false;
+const GRADES={junior:[4,5,6,7],middle:[8,9],senior:[10,11,12]}, AGE_MIN=8, AGE_MAX=21;
+let pinGrade='', pinAge='';
 let pinName='', pin={mode:'create',kind:'digits',stage:'first',val:'',first:''};
 const PICS=['🐘','🦁','🦒','🦓','🐢','🦜','⚽','🎵','🌻'];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -27,7 +29,9 @@ function view(){
   if(step==='name') return `<h1>${T('Nice! 🎉')}</h1><p class="muted">${T("You're in the {0} group ({1}).",`<b>${group.label}</b>`,esc(group.code))}</p>
     <div class="step"><div class="dots"><i class="on"></i><i class="on"></i></div><h2>${T("What's your first name?")}</h2>
     <p class="muted">${T('Use your first name or a nickname. Use the same one next time to keep your progress.')}</p>
-    <input id="nm2" maxlength="24" autocomplete="off" placeholder="e.g. Lerato">
+    <div class="who-row"><input id="nm2" maxlength="24" autocomplete="off" placeholder="e.g. Lerato" value="${esc(pinName)}">
+      <label>${T('Grade')}<select id="grade"><option value="">–</option>${(GRADES[group.age]||[]).map(g=>`<option value="${g}" ${String(g)===pinGrade?'selected':''}>${g}</option>`).join('')}</select></label>
+      <label>${T('Age')}<select id="ageY"><option value="">–</option>${Array.from({length:AGE_MAX-AGE_MIN+1},(_,i)=>AGE_MIN+i).map(a=>`<option value="${a}" ${String(a)===pinAge?'selected':''}>${a}</option>`).join('')}</select></label></div>
     ${err?`<p class="err">${err}</p>`:''}<button class="go" id="goName">${T("Let's play →")}</button>
     <p style="text-align:center;margin-top:10px"><button class="link" id="backCode">${T('← Different code')}</button></p></div>`;
   if(step==='pin'){
@@ -64,7 +68,7 @@ function render(){
   if(step==='name'){ const i=$('nm2'); i.focus(); i.onkeydown=e=>{ if(e.key==='Enter') join(); }; $('goName').onclick=join; $('backCode').onclick=()=>{ step='code'; err=''; render(); }; }
   if(step==='pin'){
     app.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>pinKey(b.dataset.pk));
-    $('backName').onclick=()=>{ step='name'; err=''; render(); };
+    $('backName').onclick=()=>{ step='name'; err=''; pinName=''; pinGrade=''; pinAge=''; render(); };
     document.onkeydown=e=>{ if(step!=='pin') return; if(/^[0-9]$/.test(e.key)&&pin.kind==='digits') pinKey(e.key); else if(e.key==='Backspace') pinKey('del'); };
   }
   if(step==='games'){ $('switch').onclick=()=>{ P.log('leave','',{}); P.clear(); step='code'; render(); }; }
@@ -92,15 +96,19 @@ async function joinCall(body){
 }
 async function join(){
   if(busy) return; const name=document.getElementById('nm2').value.trim();
+  pinGrade=document.getElementById('grade').value; pinAge=document.getElementById('ageY').value; pinName=name;
   if(!name){ err=T('Type your name first.'); return render(); }
+  if(!pinGrade||!pinAge){ err=T('Choose your grade and age.'); return render(); }
+  const ga={grade:+pinGrade,age_years:+pinAge};
   busy=true; err='';
-  if(group.offline){ busy=false; return finish({id:'local-'+Math.random().toString(36).slice(2,12),name,code:group.code,age:group.age,label:group.label,offline:true}); }
+  if(group.offline){ busy=false; return finish({id:'local-'+Math.random().toString(36).slice(2,12),name,code:group.code,age:group.age,label:group.label,...ga,offline:true}); }
   let r=null;
-  try{ r=await joinCall({code:group.code,name}); }
-  catch(e){ busy=false; return finish({id:'local-'+Math.random().toString(36).slice(2,12),name,code:group.code,age:group.age,label:group.label,offline:true}); }
+  try{ r=await joinCall({code:group.code,name,...ga}); }
+  catch(e){ busy=false; return finish({id:'local-'+Math.random().toString(36).slice(2,12),name,code:group.code,age:group.age,label:group.label,...ga,offline:true}); }
   busy=false;
   if(r.status===404){ err=T('That code has stopped working. Ask your teacher.'); step='code'; return render(); }
   if(r.status===429){ err=T('Too many tries. Wait a minute.'); return render(); }
+  if(r.j.error==='bad_grade'||r.j.error==='bad_age'||r.j.error==='need_grade_age'){ err=T('Choose your grade and age.'); return render(); }
   if(!r.ok||!r.j.need_pin){ err=T("Couldn't sign you in. Try again."); return render(); }
   pinName=name; pin={mode:r.j.mode,kind:r.j.kind,stage:'first',val:'',first:''}; step='pin'; render();
 }
@@ -118,7 +126,7 @@ async function pinDone(){
   if(pin.mode==='create'&&pin.stage==='first'){ pin.first=pin.val; pin.val=''; pin.stage='confirm'; return render(); }
   if(pin.mode==='create'&&pin.val!==pin.first){ err=T("They didn't match. Let's choose again."); pin.stage='first'; pin.val=''; pin.first=''; return render(); }
   busy=true;
-  let r=null; try{ r=await joinCall({code:group.code,name:pinName,pin:pin.val}); }catch(e){ busy=false; err=T("Couldn't connect. Try again."); pin.val=''; return render(); }
+  let r=null; try{ r=await joinCall({code:group.code,name:pinName,pin:pin.val,grade:+pinGrade,age_years:+pinAge}); }catch(e){ busy=false; err=T("Couldn't connect. Try again."); pin.val=''; return render(); }
   busy=false; pin.val='';
   if(r.ok&&r.j.id) return finish(r.j);
   if(r.status===401) err=T('Wrong PIN. {0} tries left.',r.j.left);

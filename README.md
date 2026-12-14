@@ -37,11 +37,17 @@ python3 server.py
 
 Open **http://localhost:8000**.
 
-On first run the server creates a facilitator called **admin** with password **p4ssw0rd**. Change it straight away:
+A new database has **no accounts**. Create your own HQ (sudo) account first, then sign in at `/hq.html` and set up two-factor:
 
 ```bash
-python3 server.py set-password admin
+python3 server.py add-sudo yourname
 ```
+
+Then add teachers in HQ → Staff, or with `python3 server.py add-user teacher1`.
+
+**Who can do what:** teachers sign in to the Facilitator page and see only their own classes (dashboard, learner progress, PIN resets, difficulty, new classes). Everything that exports or deletes data is **HQ only**: CSV downloads, clearing results, deleting a class, deleting a learner, the all-classes funnel. HQ needs two-factor.
+
+**Before putting it online:** when `MM_SECURE_COOKIES=1` is set, the server refuses to start if two-factor for HQ is switched off (`MM_SUDO_2FA=0`), if there's no HQ account, or if any account still has the old default password.
 
 Stop the server with `Ctrl+C`.
 
@@ -81,7 +87,7 @@ Passwords are stored hashed (PBKDF2-SHA256 with a salt), never in plain text. Se
 | `server.py` (http://localhost:8000 or your IP) | The shared database: every device | Checked by the server |
 | Anything else (published page, double-clicking the file) | That browser only (offline demo) | Demo login `admin` / `p4ssw0rd` built into the page |
 
-The Facilitator view shows a green "Connected to the Choko server" banner when it's reading from the database, with a **Download CSV** link for analysis in Excel or Python.
+The Facilitator view shows a green "Connected to the Choko server" banner when it's reading from the database, with a **Download CSV** link (HQ accounts only) for analysis in Excel or Python.
 
 ## API (for later integrations)
 
@@ -93,12 +99,12 @@ The Facilitator view shows a green "Connected to the Choko server" banner when i
 | POST | `/api/logout` | session | End session |
 | GET | `/api/me` | session | Who's logged in |
 | GET | `/api/runs?game=…` | session | Results as JSON |
-| GET | `/api/runs.csv?game=…` | session | Results as CSV |
-| DELETE | `/api/runs?game=…` | session | Clear one game's results |
+| GET | `/api/runs.csv?game=…` | sudo | Results as CSV |
+| DELETE | `/api/runs?game=…` | sudo | Clear one game's results |
 | GET | `/api/runs?game=…&class=GR10A` | session | Results for one class |
 | GET | `/api/leaderboard?game=budget-year&class=GR10A` | – | Class leaderboard: top 5 per category, first names only |
 | POST | `/api/progress` | – | Playtest analytics: how far a player got (sent automatically) |
-| GET | `/api/funnel?game=budget-year&class=…` | session | Where players stop + median time per month |
+| GET | `/api/funnel?game=budget-year&class=…` | sudo | Where players stop + median time per month |
 
 Game IDs: `budget-month`, `budget-year`, `scam-spotter`, `bank-match`, `jse-climb`.
 

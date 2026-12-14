@@ -15,7 +15,8 @@ Usage
 -----
   python3 server.py                          # run on http://127.0.0.1:8000
   python3 server.py --host 0.0.0.0 --port 8000   # allow other devices on your network
-  python3 server.py set-password admin       # change a facilitator's password
+  python3 server.py add-sudo boss            # do this first on a new database: the HQ account
+  python3 server.py set-password teacher1    # change a staff member's password
   python3 server.py add-user teacher1        # add another facilitator
   python3 server.py list-users
   python3 server.py delete-user teacher1
@@ -26,8 +27,8 @@ Usage
 Environment variables
 ---------------------
   MM_DB_PATH          path to the SQLite file (default ./data/moneymoves.db)
-  MM_ADMIN_PASSWORD   password for the first 'admin' user created on an empty database
-                      (default 'p4ssw0rd' -- change it!)
+  MM_ADMIN_PASSWORD   if set, an empty database gets a first HQ (sudo) account called 'admin' with this password.
+                      If not set, no account is made: create your own with  python3 server.py add-sudo <name>
   MM_SECURE_COOKIES   set to 1 when running behind HTTPS so cookies get the Secure flag (also turns on HSTS)
   MM_TRUST_PROXY      set to 1 when running behind Cloudflare Tunnel or Caddy on the same machine,
                       so rate limits and the security log see the learner's real IP address
@@ -114,6 +115,26 @@ for _age, _lab in (("junior", "Grade 4–7"), ("middle", "Grade 8–9"), ("senio
                                        "name": f"{_lab} {_name}", "desc": _desc}
 CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"   # no 0/O or 1/I mix-ups
 AGES = {"junior": "Grade 4–7", "middle": "Grade 8–9", "senior": "Grade 10–12"}
+GRADES = {"junior": (4, 5, 6, 7), "middle": (8, 9), "senior": (10, 11, 12)}   # grades a learner can pick in each age group
+AGE_MIN, AGE_MAX = 8, 21                                                     # ages a learner can pick (South African school range)
+
+
+def grade_and_age(body, band):
+    """The learner's grade and age from the welcome page: (grade, age, error). Both must fit; None means not sent."""
+    def num(k):
+        v = body.get(k)
+        if v in (None, ""):
+            return None
+        try:
+            return int(v)
+        except (TypeError, ValueError):
+            return -1
+    grade, years = num("grade"), num("age_years")
+    if grade is not None and grade not in GRADES.get(band, ()):
+        return None, None, "bad_grade"
+    if years is not None and not AGE_MIN <= years <= AGE_MAX:
+        return None, None, "bad_age"
+    return grade, years, ""
 DEFAULT_CODES = [("FIN47", "junior"), ("FIN89", "middle"), ("FIN1012", "senior")]
 CODE_RE = re.compile(r"^[A-Z0-9]{3,12}$")
 PROFILE_RE = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
@@ -246,7 +267,8 @@ def init_db(con):
             con.execute(f"ALTER TABLE users ADD COLUMN {col} {ddl}")
     pcols = [r[1] for r in con.execute("PRAGMA table_info(profiles)")]
     for col, ddl in (("pin_hash", "TEXT NOT NULL DEFAULT ''"), ("pin_salt", "TEXT NOT NULL DEFAULT ''"),
-                     ("pin_fails", "INTEGER NOT NULL DEFAULT 0"), ("pin_lock_until", "REAL NOT NULL DEFAULT 0")):
+                     ("pin_fails", "INTEGER NOT NULL DEFAULT 0"), ("pin_lock_until", "REAL NOT NULL DEFAULT 0"),
+                     ("grade", "INTEGER NOT NULL DEFAULT 0"), ("age_years", "INTEGER NOT NULL DEFAULT 0")):   # v17: grade + age (0 = not given)
         if col not in pcols:   # v16: each learner has a secret PIN so nobody can play as someone else
             con.execute(f"ALTER TABLE profiles ADD COLUMN {col} {ddl}")
     scols = [r[1] for r in con.execute("PRAGMA table_info(sessions)")]
@@ -258,12 +280,10 @@ def init_db(con):
             con.execute("INSERT INTO groups(code,age,created_at) VALUES(?,?,?)", (code, age, now_iso()))
     con.commit()
     if con.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0:
-        pw = os.environ.get("MM_ADMIN_PASSWORD") or secrets.token_urlsafe(12)
-        create_user(con, "admin", pw)
+        # No default account any more. The first account is always an HQ (sudo) account, which needs two-factor.
         if os.environ.get("MM_ADMIN_PASSWORD"):
-            print("  Created facilitator 'admin' with the password from MM_ADMIN_PASSWORD.")
-        else:
-            print(f"  Created facilitator 'admin' with password:  {pw}\n  Write it down now; it is not shown again. Change it with: python3 server.py set-password admin")
+            create_user(con, "admin", os.environ["MM_ADMIN_PASSWORD"], role="sudo")
+            print("  Created HQ (sudo) account 'admin' with the password from MM_ADMIN_PASSWORD.")
     elif check_login(con, "admin", "p4ssw0rd"):
         print("  ⚠️  WARNING: 'admin' still uses the old default password. Change it now: python3 server.py set-password admin")
     first = con.execute("SELECT id FROM users ORDER BY id LIMIT 1").fetchone()
@@ -271,6 +291,19 @@ def init_db(con):
         con.execute("UPDATE groups SET owner_id=? WHERE owner_id IS NULL", (first["id"],))
         con.execute("UPDATE groups SET name=CASE age WHEN 'junior' THEN 'Grade 4–7 demo' WHEN 'middle' THEN 'Grade 8–9 demo' ELSE 'Grade 10–12 demo' END WHERE name=''")
         con.commit()
+
+
+def hosting_problems(con):
+    """Reasons not to put this server online. Checked at start-up when MM_SECURE_COOKIES=1 (i.e. hosted behind HTTPS)."""
+    problems = []
+    if not SUDO_2FA:
+        problems.append("MM_SUDO_2FA=0 turns off two-factor for HQ. Remove it: HQ must need two-factor online.")
+    if not con.execute("SELECT 1 FROM users WHERE role='sudo' AND active=1").fetchone():
+        problems.append("there is no HQ (sudo) account. Create one: python3 server.py add-sudo <name>")
+    for r in con.execute("SELECT username FROM users WHERE active=1").fetchall():
+        if check_login(con, r["username"], "p4ssw0rd"):
+            problems.append(f"'{r['username']}' still uses the old default password. Change it: python3 server.py set-password {r['username']}")
+    return problems
 
 
 def diff_map(raw):
@@ -689,7 +722,7 @@ class Handler(SimpleHTTPRequestHandler):
             keep = (lambda code: True) if mine is None else (lambda code: code in mine)
             with _db_lock:
                 q = lambda sql, *a: [dict(r) for r in self.con.execute(sql, a).fetchall()]
-                players = q("""SELECT p.id, p.name, p.group_code, p.created_at, p.last_seen,
+                players = q("""SELECT p.id, p.name, p.group_code, p.grade, p.age_years, p.created_at, p.last_seen,
                                  (p.pin_hash<>'') AS has_pin, (p.pin_lock_until > CAST(strftime('%s','now') AS REAL)) AS locked,
                                  (SELECT COUNT(*) FROM runs r WHERE r.profile_id=p.id) AS finishes,
                                  (SELECT COUNT(*) FROM activity a WHERE a.profile_id=p.id AND a.type='open') AS opens,
@@ -743,6 +776,8 @@ class Handler(SimpleHTTPRequestHandler):
             u = self.session_user()
             if not u:
                 return self.error(401, "not logged in")
+            if url.path == "/api/runs.csv" and u["role"] != "sudo":   # exports are HQ only
+                return self.sudo_denied(u)
             qs = parse_qs(url.query)
             game = qs.get("game", [""])[0]
             klass = qs.get("class", [""])[0].upper()
@@ -767,8 +802,9 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_json({"runs": runs})
             return self.send_csv(runs, game or "all")
         if url.path == "/api/funnel":
-            if not self.session_user():
-                return self.error(401, "not logged in")
+            fu = self.session_user()
+            if not fu or fu["role"] != "sudo":   # covers every class, so HQ only
+                return self.sudo_denied(fu)
             qs = parse_qs(url.query)
             game = qs.get("game", [""])[0]
             klass = qs.get("class", [""])[0].upper()
@@ -1001,6 +1037,10 @@ class Handler(SimpleHTTPRequestHandler):
                 if not g:
                     return self.error(404, "unknown code")
                 kind = pin_kind(g["age"])
+                grade, years, bad = grade_and_age(body, g["age"])
+                if bad:
+                    return self.send_json({"error": bad, "grades": list(GRADES.get(g["age"], ())),
+                                           "ages": [AGE_MIN, AGE_MAX]}, 400)
                 prof = self.con.execute("SELECT * FROM profiles WHERE group_code=? AND name_key=?", (code, key)).fetchone()
                 has_pin = bool(prof and prof["pin_hash"])
                 if not pin:
@@ -1021,25 +1061,28 @@ class Handler(SimpleHTTPRequestHandler):
                             return self.send_json({"error": "locked", "minutes": PIN_LOCK_SECONDS // 60}, 423)
                         return self.send_json({"error": "wrong_pin", "left": PIN_MAX_FAILS - fails}, 401)
                     pid = prof["id"]
-                    self.con.execute("UPDATE profiles SET last_seen=?, pin_fails=0 WHERE id=?", (t, pid))
+                    self.con.execute("UPDATE profiles SET last_seen=?, pin_fails=0, grade=COALESCE(?,grade), age_years=COALESCE(?,age_years) WHERE id=?", (t, grade, years, pid))
                 else:
                     if not pin_valid(pin, kind):
                         return self.send_json({"error": "weak_pin"}, 400)
                     salt = secrets.token_hex(16)
                     if prof:   # older profile without a PIN, or the teacher reset it: the learner sets a new one
                         pid = prof["id"]
-                        self.con.execute("UPDATE profiles SET pin_hash=?, pin_salt=?, pin_fails=0, pin_lock_until=0, last_seen=? WHERE id=?",
-                                         (pin_hash(pin, salt), salt, t, pid))
+                        self.con.execute("UPDATE profiles SET pin_hash=?, pin_salt=?, pin_fails=0, pin_lock_until=0, last_seen=?, grade=COALESCE(?,grade), age_years=COALESCE(?,age_years) WHERE id=?",
+                                         (pin_hash(pin, salt), salt, t, grade, years, pid))
                     else:
+                        if grade is None or years is None:   # a new learner must give both
+                            return self.send_json({"error": "need_grade_age", "grades": list(GRADES.get(g["age"], ())),
+                                                   "ages": [AGE_MIN, AGE_MAX]}, 400)
                         pid = secrets.token_urlsafe(18)
-                        self.con.execute("INSERT INTO profiles(id,name,name_key,group_code,created_at,last_seen,pin_hash,pin_salt) VALUES(?,?,?,?,?,?,?,?)",
-                                         (pid, name, key, code, t, t, pin_hash(pin, salt), salt))
+                        self.con.execute("INSERT INTO profiles(id,name,name_key,group_code,created_at,last_seen,pin_hash,pin_salt,grade,age_years) VALUES(?,?,?,?,?,?,?,?,?,?)",
+                                         (pid, name, key, code, t, t, pin_hash(pin, salt), salt, grade, years))
                 returning = bool(prof)
                 self.con.execute("INSERT INTO activity(profile_id,type,game,detail,at) VALUES(?,?,?,?,?)",
-                                 (pid, "join", "", json.dumps({"returning": returning}), t))
+                                 (pid, "join", "", json.dumps({"returning": returning, "grade": grade, "age": years}), t))
                 self.con.commit()
             return self.send_json({"id": pid, "name": prof["name"] if prof else name, "code": code, "age": g["age"],
-                                   "label": AGES.get(g["age"], ""), "returning": returning,
+                                   "label": AGES.get(g["age"], ""), "returning": returning, "grade": grade, "age_years": years,
                                    "diff": diff_map(g["difficulty"])})
 
         if url.path == "/api/reset-pin":
@@ -1216,8 +1259,8 @@ class Handler(SimpleHTTPRequestHandler):
             return self.error(403, "cross-site request blocked")
         if url.path == "/api/runs":
             u = self.session_user()
-            if not u:
-                return self.error(401, "not logged in")
+            if not u or u["role"] != "sudo":   # deleting data is HQ only
+                return self.sudo_denied(u)
             game = parse_qs(url.query).get("game", [""])[0]
             if game not in GAMES:
                 return self.error(400, "say which game to clear")
@@ -1234,11 +1277,9 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_json({"ok": True, "deleted": n})
         if url.path == "/api/groups":
             u = self.session_user()
-            if not u:
-                return self.error(401, "not logged in")
+            if not u or u["role"] != "sudo":   # deleting is HQ only; a teacher asks the Choko team
+                return self.sudo_denied(u)
             code = parse_qs(url.query).get("code", [""])[0].upper()
-            if not self.owns(u, code):
-                return self.error(403, "not your class")
             with _db_lock:
                 self.con.execute("DELETE FROM groups WHERE code=?", (code,))
                 self.con.commit()
@@ -1267,7 +1308,7 @@ class Handler(SimpleHTTPRequestHandler):
                 if not re.match(r"^\d{4}-\d\d-\d\d$", d_from): d_from = "0000-01-01"
                 if not re.match(r"^\d{4}-\d\d-\d\d$", d_to): d_to = "9999-12-31"
                 lo, hi = d_from, d_to + "T99"          # ISO strings compare in date order
-                players = q("""SELECT p.id, p.name, p.group_code, g.age, g.school, p.created_at, p.last_seen,
+                players = q("""SELECT p.id, p.name, p.group_code, p.grade, p.age_years, g.age, g.school, p.created_at, p.last_seen,
                                  (SELECT COUNT(*) FROM activity a WHERE a.profile_id=p.id AND a.type='open' AND a.at BETWEEN ? AND ?) AS opens,
                                  (SELECT COUNT(*) FROM runs r WHERE r.profile_id=p.id AND r.created_at BETWEEN ? AND ?) AS finishes,
                                  (SELECT COUNT(*) FROM activity a WHERE a.profile_id=p.id AND a.type='exit' AND a.at BETWEEN ? AND ?) AS exits,
@@ -1349,7 +1390,7 @@ class Handler(SimpleHTTPRequestHandler):
                     "dropoff": dropoff, "retention": ret, "retention_by_group": by_group})
             if url.path == "/api/sudo/player":
                 pid = qs.get("id", [""])[0]
-                p = self.con.execute("SELECT * FROM profiles WHERE id=?", (pid,)).fetchone()
+                p = self.con.execute("SELECT id, name, group_code, grade, age_years, created_at, last_seen, pin_fails, pin_lock_until FROM profiles WHERE id=?", (pid,)).fetchone()
                 if not p:
                     return self.error(404, "unknown player")
                 acts = self.con.execute("SELECT type, game, detail, at FROM activity WHERE profile_id=? ORDER BY id DESC LIMIT 500", (pid,)).fetchall()
@@ -1609,6 +1650,11 @@ def main():
                 sys.exit("No such user.")
         return
 
+    problems = hosting_problems(con)
+    if SECURE_COOKIES and problems:
+        sys.exit("Not starting: this looks like an online (HTTPS) setup, and it isn't safe yet:\n  - " + "\n  - ".join(problems))
+    if not con.execute("SELECT 1 FROM users WHERE role='sudo'").fetchone():
+        print("  No HQ account yet. Create yours:  python3 server.py add-sudo <name>   (then open /hq.html)")
     Handler.con = con
     httpd = ThreadingHTTPServer((a.host, a.port), Handler)
     print(f"\n  Choko is running:  http://{'localhost' if a.host in ('127.0.0.1', '0.0.0.0') else a.host}:{a.port}")
