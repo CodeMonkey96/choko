@@ -54,10 +54,11 @@ function security(){
     <div class="tw" data-is="s70"><table data-t="audit"><tr><th>When</th><th data-f>Who</th><th data-f>Action</th><th>What</th><th data-f>IP</th><th>Detail</th></tr>
     ${SEC.log.map(a=>`<tr><td data-v="${esc(a.at)}">${when(a.at)}</td><td>${esc(a.actor)}</td><td>${bad(a.action)?`<span class="bad">${esc(a.action)}</span>`:esc(a.action)}</td><td>${esc(a.target)}</td><td>${esc(a.ip)}</td><td data-is="s71">${esc(a.detail)}</td></tr>`).join('')||'<tr class="empty"><td colspan="6" class="muted">Nothing logged yet.</td></tr>'}</table></div></div>`;
 }
+document.addEventListener("submit",e=>{ if(e.target.matches("form[data-nosubmit]")) e.preventDefault(); });  // buttons below handle the click; never reload the page
 function login(){
-  return `<div class="login card"><h1 data-is="s62">Choko HQ</h1><p class="muted">Sudo access only.</p>
+  return `<form class="login card" data-nosubmit><h1 data-is="s62">Choko HQ</h1><p class="muted">Sudo access only.</p>
     <input id="u" placeholder="Username" autocomplete="username" aria-label="Username"><input id="p" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password">
-    ${err?`<p class="err">${esc(err)}</p>`:''}<button class="primary" id="go" data-is="s69">Log in</button></div>`;
+    ${err?`<p class="err">${esc(err)}</p>`:''}<button type="button" class="primary" id="go" data-is="s69">Log in</button></form>`;
 }
 function kpis(){
   const P=D.players, now=Date.now(), day=86400e3;
@@ -120,11 +121,11 @@ function feed(){
 function accounts(){
   return `<div class="card"><h2>Staff accounts</h2><div class="tw"><table data-t="users"><tr><th>Username</th><th data-f>Role</th><th data-f>School</th><th>Classes</th><th>Created</th><th data-f>Status</th><th></th></tr>${D.users.map(u=>`<tr class="${u.active?'':'off'}"><td>${esc(u.username)}</td><td data-fv="${u.role}">${u.role==='sudo'?'<span class="pill" data-is="s76">sudo</span>':'facilitator'}</td><td>${esc(u.school||'')}</td><td>${D.groups.filter(g=>g.owner===u.username).length}</td><td data-v="${esc(u.created_at)}">${when(u.created_at)}</td><td>${u.active?'<span class="good">Active</span>':'<span class="bad">Switched off</span>'}</td><td>${u.username===ME.username?'<span class="muted">you</span>':`<button class="mini tog" data-u="${esc(u.username)}" data-a="${u.active?0:1}">${u.active?'Switch off':'Switch on'}</button>`}</td></tr>`).join('')}</table></div>
     <h2 data-is="s77">Reset a password</h2>
-    <div class="row"><select id="pu" aria-label="Account to reset the password for" data-is="s78">${D.users.map(u=>`<option>${esc(u.username)}</option>`).join('')}</select><input id="pp" type="password" placeholder="New password (10+)" aria-label="New password" data-is="s79"><button class="primary" id="setpw">Set</button></div>
+    <form class="row" data-nosubmit><select id="pu" aria-label="Account to reset the password for" data-is="s78">${D.users.map(u=>`<option>${esc(u.username)}</option>`).join('')}</select><input id="pp" type="password" placeholder="New password (10+)" aria-label="New password" autocomplete="new-password" data-is="s79"><button type="button" class="primary" id="setpw">Set</button></form>
     ${smsg&&smsg.k==='u'?`<p class="${smsg.ok?'good':'bad'}">${esc(smsg.t)}</p>`:''}
     <p class="muted">A new password logs them out everywhere. Tell them the new one in person or by phone. Switching an account off stops them logging in; their classes and results stay.</p>
     <h2 data-is="s77">Add a facilitator</h2>
-    <div class="row"><input id="nu" placeholder="Username" aria-label="Username" data-is="s79"><input id="np" type="password" placeholder="Password (10+)" aria-label="Password" data-is="s79"><input id="ns" placeholder="School" aria-label="School" data-is="s79"><button class="primary" id="addu">Add</button></div>
+    <form class="row" data-nosubmit><input id="nu" placeholder="Username" aria-label="Username" autocomplete="off" data-is="s79"><input id="np" type="password" placeholder="Password (10+)" aria-label="Password" autocomplete="new-password" data-is="s79"><input id="ns" placeholder="School" aria-label="School" data-is="s79"><button type="button" class="primary" id="addu">Add</button></form>
     ${umsg?`<p class="${umsg.ok?'good':'bad'}">${esc(umsg.t)}</p>`:''}
     <p class="muted">They log in on the Facilitator page and create their own classes from templates. Sudo: <code>python3 server.py add-sudo NAME</code></p></div>`;
 }

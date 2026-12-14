@@ -9,8 +9,9 @@ const pct=(n,d)=>d?Math.round(n/d*100):0;
 async function api(path,opt){ const r=await fetch(path,Object.assign({credentials:"same-origin",headers:{"Content-Type":"application/json"}},opt||{})); let j=null; try{ j=await r.json(); }catch(e){} if(!r.ok){ const e=new Error((j&&j.error)||r.statusText); e.status=r.status; throw e; } return j; }
 let PFOR="", PBY="", G,RUNS,SUM,school=new URLSearchParams(location.search).get("school")||"";
 async function load(){ G=await api("/api/groups"); RUNS=(await api("/api/runs")).runs; SUM=await api("/api/staff/summary"); }
+document.addEventListener("submit",e=>{ if(e.target.matches("form[data-nosubmit]")) e.preventDefault(); });  // buttons below handle the click; never reload the page
 function login(msg){
-  app.innerHTML=`<div class="login"><h1>Choko pilot report</h1><p>Log in with your facilitator account.</p><input id="u" placeholder="Username" aria-label="Username"><input id="p" type="password" placeholder="Password" aria-label="Password">${msg?`<p data-is="s127">${msg}</p>`:""}<button id="go">Log in</button></div>`;
+  app.innerHTML=`<form class="login" data-nosubmit><h1>Choko pilot report</h1><p>Log in with your facilitator account.</p><input id="u" placeholder="Username" aria-label="Username" autocomplete="username"><input id="p" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password">${msg?`<p data-is="s127">${msg}</p>`:""}<button type="button" id="go">Log in</button></form>`;
   const go=async()=>{ try{ await ChokoLogin(document.getElementById("u").value.trim(),document.getElementById("p").value); await load(); draw(); }catch(e){ login(e.status===429?"Too many tries. Wait a few minutes.":e.status===0?"":/code|expired/.test(e.message)?e.message:"Wrong username or password."); } };
   document.getElementById("go").onclick=go; document.getElementById("p").onkeydown=e=>{ if(e.key==="Enter") go(); };
 }

@@ -46,14 +46,15 @@ async function load(){
   else RUNS=localRuns();
 }
 
+document.addEventListener("submit",e=>{ if(e.target.matches("form[data-nosubmit]")) e.preventDefault(); });  // buttons below handle the click; never reload the page
 function loginView(){
   return `<section class="card fade"><span class="tag">Teachers & facilitators</span><h1>Facilitator view</h1>
     <p class="muted">Log in to see results from every Choko game in one place.</p>
     ${API?"":`<div class="banner off">📴 Not connected to the Choko server, so this shows results saved in this browser only. Start the server with <b>python3 server.py</b> to see every device.</div>`}
-    <input type="text" id="u" placeholder="Username" autocomplete="username" aria-label="Username">
+    <form data-nosubmit><input type="text" id="u" placeholder="Username" autocomplete="username" aria-label="Username">
     <input type="password" id="p" placeholder="Password" autocomplete="current-password" aria-label="Password">
     ${err?`<p class="err">${esc(err)}</p>`:""}
-    <button class="btn primary" id="login">Log in</button></section>`;
+    <button type="button" class="btn primary" id="login">Log in</button></form></section>`;
 }
 function rowsFor(gid){
   return RUNS.filter(r=>(gid==="all"||r.game===gid)
