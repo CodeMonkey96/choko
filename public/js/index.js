@@ -14,7 +14,7 @@ const GAMES=[
   {id:'jse-climb',href:'jse-climb.html',ic:'📈',n:'JSE Climb',tag:'12 min',d:'Grow R10,000 in shares. Can you beat Lazy Lerato?',c:'var(--violet)'}
 ];
 const next=new URLSearchParams(location.search).get('next');
-let step=P.get()?'games':'code', group=null, err='', busy=false;
+let step=P.get()?'games':'code', group=null, err='', busy=false, codeVal='';
 const GRADES={junior:[4,5,6,7],middle:[8,9],senior:[10,11,12]}, AGE_MIN=8, AGE_MAX=21;
 let pinGrade='', pinAge='';
 let pinName='', pin={mode:'create',kind:'digits',stage:'first',val:'',first:''};
@@ -27,12 +27,12 @@ function view(){
     <p class="muted" style="margin:10px 0 0">🌍 ${T('Language')}</p>${FLI18N.picker()}
     <div class="step"><div class="dots"><i class="on"></i><i></i></div><h2>${T('Enter your game code')}</h2>
     <p class="muted">${T('Your teacher or facilitator will give it to you.')}</p>
-    <input class="code" id="code" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="e.g. FIN89">
+    <input class="code" id="code" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="e.g. FIN89" aria-label="${T('Game code')}" value="${esc(codeVal)}">
     ${err?`<p class="err">${err}</p>`:''}<button class="go" id="goCode">${T('Next →')}</button></div>`;
   if(step==='name') return `<h1>${T('Nice! 🎉')}</h1><p class="muted">${T("You're in the {0} group ({1}).",`<b>${group.label}</b>`,esc(group.code))}</p>
     <div class="step"><div class="dots"><i class="on"></i><i class="on"></i></div><h2>${T("What's your first name?")}</h2>
     <p class="muted">${T('Use your first name or a nickname. Use the same one next time to keep your progress.')}</p>
-    <div class="who-row"><input id="nm2" maxlength="24" autocomplete="off" placeholder="e.g. Lerato" value="${esc(pinName)}">
+    <div class="who-row"><input id="nm2" maxlength="24" autocomplete="off" placeholder="e.g. Lerato" aria-label="${T('Your first name or nickname')}" value="${esc(pinName)}">
       <label>${T('Grade')}<select id="grade"><option value="">–</option>${(GRADES[group.age]||[]).map(g=>`<option value="${g}" ${String(g)===pinGrade?'selected':''}>${g}</option>`).join('')}</select></label>
       <label>${T('Age')}<select id="ageY"><option value="">–</option>${Array.from({length:AGE_MAX-AGE_MIN+1},(_,i)=>AGE_MIN+i).map(a=>`<option value="${a}" ${String(a)===pinAge?'selected':''}>${a}</option>`).join('')}</select></label></div>
     ${err?`<p class="err">${err}</p>`:''}<button class="go" id="goName">${T("Let's play →")}</button>
@@ -78,6 +78,7 @@ function render(){
 }
 async function checkCode(){
   if(busy) return; const code=document.getElementById('code').value.trim().toUpperCase();
+  codeVal=code;
   if(!code){ err=T('Type the code first.'); return render(); }
   busy=true; err='';
   try{

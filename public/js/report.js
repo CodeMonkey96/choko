@@ -10,7 +10,7 @@ async function api(path,opt){ const r=await fetch(path,Object.assign({credential
 let PFOR="", PBY="", G,RUNS,SUM,school=new URLSearchParams(location.search).get("school")||"";
 async function load(){ G=await api("/api/groups"); RUNS=(await api("/api/runs")).runs; SUM=await api("/api/staff/summary"); }
 function login(msg){
-  app.innerHTML=`<div class="login"><h1>Choko pilot report</h1><p>Log in with your facilitator account.</p><input id="u" placeholder="Username"><input id="p" type="password" placeholder="Password">${msg?`<p style="color:#C2410C;font-weight:800">${msg}</p>`:""}<button id="go">Log in</button></div>`;
+  app.innerHTML=`<div class="login"><h1>Choko pilot report</h1><p>Log in with your facilitator account.</p><input id="u" placeholder="Username" aria-label="Username"><input id="p" type="password" placeholder="Password" aria-label="Password">${msg?`<p style="color:#C2410C;font-weight:800">${msg}</p>`:""}<button id="go">Log in</button></div>`;
   const go=async()=>{ try{ await ChokoLogin(document.getElementById("u").value.trim(),document.getElementById("p").value); await load(); draw(); }catch(e){ login(e.status===429?"Too many tries. Wait a few minutes.":e.status===0?"":/code|expired/.test(e.message)?e.message:"Wrong username or password."); } };
   document.getElementById("go").onclick=go; document.getElementById("p").onkeydown=e=>{ if(e.key==="Enter") go(); };
 }

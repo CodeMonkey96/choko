@@ -50,8 +50,8 @@ function loginView(){
   return `<section class="card fade"><span class="tag">Teachers & facilitators</span><h1>Facilitator view</h1>
     <p class="muted">Log in to see results from every Choko game in one place.</p>
     ${API?"":`<div class="banner off">📴 Not connected to the Choko server, so this shows results saved in this browser only. Start the server with <b>python3 server.py</b> to see every device.</div>`}
-    <input type="text" id="u" placeholder="Username" autocomplete="username">
-    <input type="password" id="p" placeholder="Password" autocomplete="current-password">
+    <input type="text" id="u" placeholder="Username" autocomplete="username" aria-label="Username">
+    <input type="password" id="p" placeholder="Password" autocomplete="current-password" aria-label="Password">
     ${err?`<p class="err">${esc(err)}</p>`:""}
     <button class="btn primary" id="login">Log in</button></section>`;
 }
@@ -78,7 +78,7 @@ function resultsView(){
     :`<p class="muted">No results yet${klass||q?" for this filter":""}.</p>`;
   return `
     <section class="card"><h1>Results: all games</h1>
-      <div class="filters"><input type="text" id="cls" placeholder="Class code e.g. GR10A" value="${esc(klass)}"><input type="text" id="q" placeholder="Search a name" value="${esc(q)}">
+      <div class="filters"><input type="text" id="cls" placeholder="Class code e.g. GR10A" aria-label="Filter by class code" value="${esc(klass)}"><input type="text" id="q" placeholder="Search a name" aria-label="Search a name" value="${esc(q)}">
       <button class="btn" id="refresh">↻ Refresh</button>${API&&ROLE==="sudo"?`<a class="btn" style="text-decoration:none" href="/api/runs.csv${sel!=="all"?"?game="+sel:""}">⬇ Download CSV${cur?" ("+esc(cur.n)+")":" (all games)"}</a>`:""}</div>
       ${err?`<p class="err">${esc(err)}</p>`:""}
     </section>
@@ -159,7 +159,7 @@ function codesView(){
   return `<section class="card"><h2>➕ New class</h2>
     <p class="muted">Pick a ready-made template. You get a code to give your learners straight away, and you can change any game's difficulty afterwards.</p>
     <div class="tpls">${ages.map(([a,l])=>`<div><h3>${l}</h3>${TEMPLATES.filter(x=>x.age===a).map(x=>`<button class="tpl ${newTpl===x.id?"on":""}" data-tpl="${x.id}"><b>${({easy:"🟢",medium:"🟡",hard:"🔴"})[x.level]} ${esc(x.name.replace(l+" ",""))}</b><span>${esc(x.desc)}</span></button>`).join("")}</div>`).join("")}</div>
-    ${newTpl?`<div class="newrow"><input type="text" id="cname" maxlength="40" placeholder="Class name, e.g. Grade 7B"><input type="text" id="cschool" maxlength="60" placeholder="School (optional)"><button class="btn primary" id="create">Create class</button></div>`:""}
+    ${newTpl?`<div class="newrow"><input type="text" id="cname" maxlength="40" placeholder="Class name, e.g. Grade 7B" aria-label="Class name"><input type="text" id="cschool" maxlength="60" placeholder="School (optional)" aria-label="School (optional)"><button class="btn primary" id="create">Create class</button></div>`:""}
     ${saved?`<p class="ok">✓ ${saved}</p>`:""}</section>
   <section class="card"><h2>🔑 ${ROLE==="sudo"?"All classes":"My classes"} (${GROUPS.length})</h2>
     ${GROUPS.length?`<div class="tw"><table><tr><th>Code</th><th>Class</th><th>Players</th><th>Term course</th><th>All games</th>${GAMES.map(g=>`<th>${g.ic} ${g.n}</th>`).join("")}<th></th></tr>

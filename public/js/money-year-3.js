@@ -703,9 +703,9 @@ home(){
   ${sv&&['month','monthEnd'].includes(sv.screen)?`<section class="card fade"><h3>Continue your year</h3><p class="muted">${esc(sv.name||'Player')} as ${CHARS[sv.charId].name} · ${MONTHS[sv.month-1]}, week ${sv.week}</p><button class="btn teal block" id="resume">Continue →</button></section>`:''}
   <section class="card fade"><h3>${sv?T('Or start a new year'):T("Who's playing?")}</h3>
     ${CP()?`<p class="muted">${(window.FLT?FLT:(x,...v)=>x.replace(/\{(\d)\}/g,(m,i)=>v[+i]))('Playing as {0} · class {1}',`<b>${esc(CP().name)}</b>`,esc(CP().code||''))}</p>`
-    :`<label class="small" style="font-weight:800">${T('Your name or nickname')}</label>
+    :`<label class="small" for="nm" style="font-weight:800">${T('Your name or nickname')}</label>
     <input type="text" id="nm" placeholder="e.g. Lerato" maxlength="24" value="${esc(S.name)}" style="margin:4px 0 10px">
-    <label class="small" style="font-weight:800">Class code <span class="muted">(optional, from your teacher)</span></label>
+    <label class="small" for="cc" style="font-weight:800">Class code <span class="muted">(optional, from your teacher)</span></label>
     <input type="text" id="cc" placeholder="e.g. GR10A" maxlength="12" value="${esc(S.classCode)}" style="margin:4px 0 12px;text-transform:uppercase">`}
     <div class="row" style="margin:12px 0;align-items:center"><button class="btn ghost sm" id="lowdata" style="flex:none">${LOWDATA?'✅':'⬜'} 📉 ${T('Low-data mode')}</button><span class="small muted">Skips web fonts and animations to save data.</span></div>
     <button class="btn primary block" id="toSetup">${T('Next →')}</button></section>`;
@@ -723,7 +723,7 @@ setup(){
     ${Object.entries(MODES).map(([id,m])=>{const fm=FM(), lock=fm?id!==fm:li<m.lvl;return `<button class="${S.mode===id?'sel':''}" data-mode="${id}" ${lock?'disabled':''}>${lock?'🔒':m.ic} ${m.n}<small>${fm?(id===fm?'Set by your facilitator':'Locked by your facilitator'):lock?'Reach level 3':m.d} · XP ×${m.xp}</small></button>`;}).join('')}
   </div>
   <h3 style="margin-top:14px">Year code <span class="muted small">(optional, from your teacher)</span></h3>
-  <input type="text" id="yc" placeholder="e.g. GR10A-TERM1" maxlength="20" value="${esc(S.yearCode||'')}" style="text-transform:uppercase">
+  <input type="text" id="yc" placeholder="e.g. GR10A-TERM1" aria-label="Year code" maxlength="20" value="${esc(S.yearCode||'')}" style="text-transform:uppercase">
   <p class="muted small" style="margin-top:4px">Everyone with the same code gets the same year: same income swings and the same surprises.</p>
   <h3 style="margin-top:14px">Year type</h3>
   ${li>=4?`<div class="seg3">${[['random','🎲','Surprise me']].concat(Object.entries(YEARS).map(([k,y])=>[k,y.ic,y.n])).map(y=>`<button class="${S.yearType===y[0]?'sel':''}" data-year="${y[0]}">${y[1]} ${y[2]}</button>`).join('')}</div>`

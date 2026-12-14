@@ -1,5 +1,5 @@
 /* FinLit shared look for Bank Match and JSE Climb (matches the other FinLit games) */
-:root{--bg:#FFF8EC;--ink:#14213D;--muted:#5A6378;--teal:#0D7F3F;--coral:#FF6B4A;--sun:#FFC233;--violet:#0D7F3F;--line:#F0E6D2;--good:#12A150}
+:root{--bg:#FFF8EC;--ink:#14213D;--muted:#5A6378;--teal:#0D7F3F;--coral:#FF6B4A;--coral-text:#D62700;--sun:#FFC233;--violet:#0D7F3F;--line:#F0E6D2;--good:#12A150}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,sans-serif;line-height:1.45}
 .wrap{max-width:760px;margin:0 auto;padding:20px 14px 48px}
@@ -15,7 +15,7 @@ a{color:var(--violet)}
 .tag{display:inline-block;font-size:.72rem;font-weight:800;padding:3px 9px;border-radius:99px;background:#E2F3E8;color:var(--violet);text-transform:uppercase;letter-spacing:.04em;margin:0 6px 6px 0}
 .btn{font:inherit;font-weight:800;border:0;border-radius:12px;padding:11px 16px;cursor:pointer;margin:6px 6px 0 0;background:#EEE8DC;color:var(--ink)}
 .btn.primary{background:var(--teal);color:#fff}
-.btn.bad{background:var(--coral);color:#fff}
+.btn.bad{background:var(--coral);color:var(--ink)}
 .btn.ghost{background:transparent;border:2px solid var(--line)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .choice{display:block;width:100%;text-align:left;font:inherit;background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0;cursor:pointer;color:var(--ink)}
@@ -31,7 +31,7 @@ input[type=text]{font:inherit;width:100%;padding:11px 12px;border-radius:12px;bo
 .fl-mood{font-family:Nunito;font-size:.85rem;color:var(--muted);font-weight:700}
 .fl-bar{height:12px;background:#F1EADC;border-radius:99px;overflow:hidden;margin-top:4px}
 .fl-bar i{display:block;height:100%;border-radius:99px;transition:width .5s,background .5s}
-.fl-debt{font-size:.88rem;color:var(--coral);margin-top:6px;font-weight:700}
+.fl-debt{font-size:.88rem;color:var(--coral-text);margin-top:6px;font-weight:700}
 .fl-offer{border:3px dashed var(--sun)}
 .fl-lender{border:2px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
 .fl-lender.shark{border-color:var(--coral);background:#FFF3F0}
@@ -40,7 +40,7 @@ input[type=text]{font:inherit;width:100%;padding:11px 12px;border-radius:12px;bo
 /* feedback */
 .fb{border-left:5px solid var(--violet);background:#EEF6F0;padding:10px 12px;border-radius:10px;margin:10px 0}
 .fb.good{border-color:var(--good);background:#ECF8F1}.fb.warn{border-color:var(--sun);background:#FFF8E2}.fb.bad{border-color:var(--coral);background:#FFF1EE}
-.up{color:var(--good);font-weight:800}.down{color:var(--coral);font-weight:800}
+.up{color:var(--good);font-weight:800}.down{color:var(--coral-text);font-weight:800}
 .fade{animation:fade .35s ease}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.fade{animation:none}.fl-bar i{transition:none}}

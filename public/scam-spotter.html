@@ -32,7 +32,7 @@
   .pill{display:inline-block;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.22);font-weight:800;font-size:.8rem;letter-spacing:.03em;text-transform:uppercase}
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:14px 20px;font:inherit;font-weight:800;font-size:1rem;cursor:pointer;background:var(--ink);color:#fff;box-shadow:0 4px 0 #000;transition:transform .08s}
   .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
-  .btn.primary{background:var(--coral);box-shadow:0 4px 0 #C94A2F}
+  .btn.primary{background:var(--coral);color:var(--ink);box-shadow:0 4px 0 #C94A2F}
   .btn.teal{background:var(--teal);box-shadow:0 4px 0 var(--teal-d)}
   .btn.ghost{background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
   .btn.scam{background:var(--bad);box-shadow:0 4px 0 #A92F33}
@@ -106,6 +106,7 @@
   @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
   .shake{animation:shake .4s}
   @keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+  @media (prefers-reduced-motion:reduce){.fade,.bubble,.shake{animation:none}.progress>i,.sstimer i{transition:none}}
   @media (max-width:520px){ .card{padding:18px} .phone{border-radius:24px;padding:8px} }
   .sstimer{position:relative;height:22px;background:#F1EADC;border-radius:99px;overflow:hidden;margin-bottom:10px}
   .sstimer i{position:absolute;left:0;top:0;bottom:0;width:100%;background:var(--coral);transition:width 1s linear}

@@ -119,7 +119,7 @@ home(){return `<section class="card hero fade"><div class="blob"></div><div clas
   <h1>Scam Spotter</h1>
   <p>Messages are coming in. Some are real, some are scams trying to steal your money. Can you tell which is which before your cash disappears?</p></section>
   <section class="card fade"><h3>What's your name?</h3>
-  <input type="text" id="nm" placeholder="e.g. Sipho" maxlength="24" value="${esc(S.name)}">
+  <input type="text" id="nm" placeholder="e.g. Sipho" aria-label="What's your name?" maxlength="24" value="${esc(S.name)}">
   <p class="muted small" style="margin-top:10px"><b>Round 1:</b> Legit or scam? ${(DIFFS[window.FinLitProfile?FinLitProfile.diff('scam-spotter'):'easy']||DIFFS.easy).msgs} messages${(window.FinLitProfile&&FinLitProfile.diff('scam-spotter')==='hard')?', 15 seconds each':''}.<br><b>Round 2:</b> Tap the red flags.<br>Plus a quick quiz before and after.</p>
   <button class="btn primary block" id="start">Let's go →</button></section>`;},
 quiz(){

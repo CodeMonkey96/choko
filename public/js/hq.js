@@ -40,7 +40,7 @@ function setup2fa(){
       <div style="font-family:ui-monospace,monospace;font-size:1.15rem;background:#0B1222;border:1px solid var(--line);border-radius:10px;padding:12px;letter-spacing:.06em;word-break:break-all;user-select:all">${esc(TFA.secret)}</div>
       <p class="muted" style="font-size:.8rem">Type of key: <b>Time based</b>. Keep this key private; don't screenshot it into a shared album.</p>
       <ol start="3" class="muted"><li>Type the 6-digit code the app shows:</li></ol>
-      <input id="tfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123 456" style="font-size:1.4rem;letter-spacing:.2em;text-align:center">
+      <input id="tfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123 456" aria-label="Two-factor authentication code" style="font-size:1.4rem;letter-spacing:.2em;text-align:center">
       <button class="primary" id="tfa-ok" style="width:100%;margin-top:6px">Turn on two-factor</button>`}
     ${err?`<p class="err">${esc(err)}</p>`:''}<p style="margin-top:12px"><button id="logout2">Log out</button></p></div>`;
 }
@@ -56,7 +56,7 @@ function security(){
 }
 function login(){
   return `<div class="login card"><h1 style="margin-top:0">Choko HQ</h1><p class="muted">Sudo access only.</p>
-    <input id="u" placeholder="Username" autocomplete="username"><input id="p" type="password" placeholder="Password" autocomplete="current-password">
+    <input id="u" placeholder="Username" autocomplete="username" aria-label="Username"><input id="p" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password">
     ${err?`<p class="err">${esc(err)}</p>`:''}<button class="primary" id="go" style="width:100%;margin-top:6px">Log in</button></div>`;
 }
 function kpis(){
@@ -120,11 +120,11 @@ function feed(){
 function accounts(){
   return `<div class="card"><h2>Staff accounts</h2><div class="tw"><table data-t="users"><tr><th>Username</th><th data-f>Role</th><th data-f>School</th><th>Classes</th><th>Created</th><th data-f>Status</th><th></th></tr>${D.users.map(u=>`<tr class="${u.active?'':'off'}"><td>${esc(u.username)}</td><td data-fv="${u.role}">${u.role==='sudo'?'<span class="pill" style="background:#713F12">sudo</span>':'facilitator'}</td><td>${esc(u.school||'')}</td><td>${D.groups.filter(g=>g.owner===u.username).length}</td><td data-v="${esc(u.created_at)}">${when(u.created_at)}</td><td>${u.active?'<span class="good">Active</span>':'<span class="bad">Switched off</span>'}</td><td>${u.username===ME.username?'<span class="muted">you</span>':`<button class="mini tog" data-u="${esc(u.username)}" data-a="${u.active?0:1}">${u.active?'Switch off':'Switch on'}</button>`}</td></tr>`).join('')}</table></div>
     <h2 style="margin-top:14px">Reset a password</h2>
-    <div class="row"><select id="pu" style="flex:1;min-width:120px;font:inherit;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:#0B1222;color:var(--ink)">${D.users.map(u=>`<option>${esc(u.username)}</option>`).join('')}</select><input id="pp" type="password" placeholder="New password (10+)" style="flex:1;min-width:120px"><button class="primary" id="setpw">Set</button></div>
+    <div class="row"><select id="pu" aria-label="Account to reset the password for" style="flex:1;min-width:120px;font:inherit;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:#0B1222;color:var(--ink)">${D.users.map(u=>`<option>${esc(u.username)}</option>`).join('')}</select><input id="pp" type="password" placeholder="New password (10+)" aria-label="New password" style="flex:1;min-width:120px"><button class="primary" id="setpw">Set</button></div>
     ${smsg&&smsg.k==='u'?`<p class="${smsg.ok?'good':'bad'}">${esc(smsg.t)}</p>`:''}
     <p class="muted">A new password logs them out everywhere. Tell them the new one in person or by phone. Switching an account off stops them logging in; their classes and results stay.</p>
     <h2 style="margin-top:14px">Add a facilitator</h2>
-    <div class="row"><input id="nu" placeholder="Username" style="flex:1;min-width:120px"><input id="np" type="password" placeholder="Password (10+)" style="flex:1;min-width:120px"><input id="ns" placeholder="School" style="flex:1;min-width:120px"><button class="primary" id="addu">Add</button></div>
+    <div class="row"><input id="nu" placeholder="Username" aria-label="Username" style="flex:1;min-width:120px"><input id="np" type="password" placeholder="Password (10+)" aria-label="Password" style="flex:1;min-width:120px"><input id="ns" placeholder="School" aria-label="School" style="flex:1;min-width:120px"><button class="primary" id="addu">Add</button></div>
     ${umsg?`<p class="${umsg.ok?'good':'bad'}">${esc(umsg.t)}</p>`:''}
     <p class="muted">They log in on the Facilitator page and create their own classes from templates. Sudo: <code>python3 server.py add-sudo NAME</code></p></div>`;
 }
@@ -255,7 +255,7 @@ function enhanceTables(){
     const head=tb.rows[0], ths=[...head.cells], body=[...tb.rows].slice(1).filter(r=>!r.classList.contains('empty'));
     if(!body.length) return;
     const bar=document.createElement('div'); bar.className='tbar';
-    let h=`<input class="tq" data-t="${id}" placeholder="Search…" value="${esc(st.q)}">`;
+    let h=`<input class="tq" data-t="${id}" placeholder="Search…" aria-label="Search this table" value="${esc(st.q)}">`;
     ths.forEach((th,i)=>{ if(th.dataset.f==null) return;
       const vals=[...new Set(body.map(r=>cellF(r.cells[i])))].filter(v=>v!=='').sort((a,b)=>a.localeCompare(b));
       if(st.f[i]&&!vals.includes(st.f[i])) delete st.f[i];

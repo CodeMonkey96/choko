@@ -33,7 +33,7 @@
   .pill{display:inline-block;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.22);font-weight:800;font-size:.8rem;letter-spacing:.03em;text-transform:uppercase}
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:14px 20px;font:inherit;font-weight:800;font-size:1rem;cursor:pointer;background:var(--ink);color:#fff;box-shadow:0 4px 0 #000;transition:transform .08s}
   .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
-  .btn.primary{background:var(--coral);box-shadow:0 4px 0 #C94A2F}
+  .btn.primary{background:var(--coral);color:var(--ink);box-shadow:0 4px 0 #C94A2F}
   .btn.teal{background:var(--teal);box-shadow:0 4px 0 var(--teal-d)}
   .btn.ghost{background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
   .btn.sm{padding:8px 12px;font-size:.88rem;border-radius:10px}
@@ -112,6 +112,7 @@
   .legend i{display:inline-block;width:12px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
   .fade{animation:fade .25s ease}
   @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.fade{animation:none}.jar.flash{animation:none}.progress>i,.jar .fill,.bar>i,.xpbar>i,.timer>i{transition:none}}
   @media (max-width:520px){
     .jars{gap:5px}.jar .nm{font-size:.6rem}.jar .amt{font-size:.92rem}
     .alloc{grid-template-columns:30px 1fr 118px}
@@ -152,7 +153,7 @@
   .scard .b{font-size:2rem}
   .scard .t{font-weight:800;font-size:.88rem;margin:4px 0}
   .scard .d{font-size:.76rem;color:var(--muted)}
-  .scard .new{display:inline-block;background:var(--coral);color:#fff;border-radius:99px;font-size:.65rem;font-weight:800;padding:2px 7px;margin-bottom:4px}
+  .scard .new{display:inline-block;background:var(--coral);color:var(--ink);border-radius:99px;font-size:.65rem;font-weight:800;padding:2px 7px;margin-bottom:4px}
   .toast{border-radius:14px;padding:12px 14px;margin:8px 0;font-weight:800;background:linear-gradient(90deg,#F2EEFF,#E7F1FB);border-left:6px solid var(--violet)}
   .lb h3{margin-bottom:6px}
   .lb ol{margin:0 0 14px;padding-left:22px}

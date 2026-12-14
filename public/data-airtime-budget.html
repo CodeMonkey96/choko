@@ -34,7 +34,7 @@
   .pill{display:inline-block;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.22);font-weight:800;font-size:.8rem;letter-spacing:.03em;text-transform:uppercase}
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:14px 20px;font:inherit;font-weight:800;font-size:1rem;cursor:pointer;background:var(--ink);color:#fff;box-shadow:0 4px 0 #000;transition:transform .08s}
   .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
-  .btn.primary{background:var(--coral);box-shadow:0 4px 0 #C94A2F}
+  .btn.primary{background:var(--coral);color:var(--ink);box-shadow:0 4px 0 #C94A2F}
   .btn.teal{background:var(--teal);box-shadow:0 4px 0 var(--teal-d)}
   .btn.ghost{background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
   .btn:disabled{opacity:.45;cursor:not-allowed}
@@ -101,6 +101,7 @@
   input[type=text]{width:100%;padding:12px 14px;border-radius:12px;border:2px solid var(--line);font:inherit;font-weight:700}
   .fade{animation:fade .25s ease}
   @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.fade{animation:none}.jar.flash{animation:none}.progress>i,.jar .fill,.bar>i{transition:none}}
   @media (max-width:520px){
     .jars{grid-template-columns:repeat(5,1fr);gap:5px}
     .jar .nm{font-size:.6rem}.jar .amt{font-size:.95rem}

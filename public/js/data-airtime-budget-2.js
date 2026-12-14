@@ -139,7 +139,7 @@ home(){
   </section>
   <section class="card fade">
     <h3>What's your name?</h3>
-    <input type="text" id="nm" placeholder="e.g. Lerato" maxlength="24" value="${esc(S.name)}">
+    <input type="text" id="nm" placeholder="e.g. Lerato" aria-label="What's your name?" maxlength="24" value="${esc(S.name)}">
     <p class="muted small" style="margin-top:10px">First a 5-question warm-up quiz, then the game, then the same quiz again to see what you've learnt.</p>
     <button class="btn primary block" id="start">Let's go →</button>
   </section>`;

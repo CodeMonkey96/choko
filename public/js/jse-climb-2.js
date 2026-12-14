@@ -193,7 +193,7 @@ function render(){
       <p>${T("Can you beat <b>Lazy Lerato</b>, who just buys a bit of everything and never sells?")}</p>
       <p class="muted">Life still happens while you invest: surprise bills can arrive any year. Your financial health and credit score count too. Borrowing to invest is risky, and loan sharks never sleep.</p>
       ${best?`<p class="muted">🏅 Your best score: ${best}</p>`:""}
-      <input type="text" id="nm" placeholder="Your first name or nickname" maxlength="24">
+      <input type="text" id="nm" placeholder="Your first name or nickname" aria-label="Your first name or nickname" maxlength="24">
       <h3>Your level</h3>${FL.levelPicker(GAME_ID)}</section>`;
     app.querySelectorAll("[data-level]").forEach(b=>b.onclick=()=>{ if(window.FinLitTheme) FinLitTheme.set(b.dataset.level); start(b.dataset.level, document.getElementById("nm").value.trim()); });
     if(window.FinLitTheme) app.querySelectorAll("[data-level]").forEach(b=>{ if(b.dataset.level===FinLitTheme.get()) b.style.borderColor="var(--teal)"; });

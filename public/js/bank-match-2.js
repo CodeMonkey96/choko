@@ -99,7 +99,7 @@ function render(){
       <p>${T("Life throws a money moment at you every month. Pick the right <b>bank product</b> to earn more, pay less, and keep your <b>financial health</b> and <b>credit score</b> strong.")}</p>
       <p class="muted">${T("Run out of money and lenders appear: the bank (only if your credit is good) or the mashonisa (always). Choose wisely.")}</p>
       ${best?`<p class="muted">🏅 Your best score: ${best}</p>`:""}
-      <input type="text" id="nm" placeholder="Your first name or nickname" maxlength="24">
+      <input type="text" id="nm" placeholder="Your first name or nickname" aria-label="Your first name or nickname" maxlength="24">
       <h3>${T("Your level")}</h3>${FL.levelPicker(GAME_ID)}</section>`;
     app.querySelectorAll("[data-level]").forEach(b=>b.onclick=()=>{ if(window.FinLitTheme) FinLitTheme.set(b.dataset.level); start(b.dataset.level, document.getElementById("nm").value.trim()); });
     if(window.FinLitTheme) app.querySelectorAll("[data-level]").forEach(b=>{ if(b.dataset.level===FinLitTheme.get()) b.style.borderColor="var(--teal)"; });
