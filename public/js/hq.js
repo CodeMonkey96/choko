@@ -3,6 +3,7 @@
 const app=document.getElementById('app');
 const GN={"budget-month":"Budget","budget-year":"The Year","scam-spotter":"Scam Spotter","bank-match":"Bank Match","jse-climb":"JSE Climb"};
 const AGE={junior:"Gr 4–7",middle:"Gr 8–9",senior:"Gr 10–12"};
+let SELFROM='players';  // which list the open player was clicked in: their details show right under it
 let SEC=null, TFA=null, ME=null, D=null, err='', sel=null, SEL=null, timer=null, umsg=null, smsg=null;
 /* 2026 public school terms (DBE calendar). Add next year's terms when they're published. */
 const TERMS=[['Term 1 2026','2026-01-14','2026-03-27'],['Term 2 2026','2026-04-08','2026-06-26'],['Term 3 2026','2026-07-21','2026-09-23'],['Term 4 2026','2026-10-06','2026-12-09'],['Term 1 2027','2027-01-13','2027-03-19']];
@@ -109,7 +110,7 @@ function detail(){
   if(!SEL) return '';
   const p=SEL.player;
   return `<div class="card detail"><div class="row" data-is="s74"><h2>${esc(p.name)} · ${esc(p.group_code)}</h2><div class="row"><button id="pinr" class="mini">Reset PIN</button><button id="delp" class="mini" data-is="s75">Delete this learner's data</button><button id="close">Close</button></div></div>
-    <p class="muted">Grade ${p.grade||'–'} · age ${p.age_years||'–'} · joined ${when(p.created_at)} · last seen ${ago(p.last_seen)}</p>
+    <p class="muted">Grade ${p.grade||'–'} · age ${p.age_years||'–'} · joined ${when(p.created_at)} · last seen ${ago(p.last_seen)} · Profile ID <code class="pid">${esc(p.id)}</code></p>
     <div class="cols"><div><h2>Results</h2><div class="tw"><table data-t="pruns"><tr><th data-f>Game</th><th>Score</th><th>Health</th><th>Credit</th><th data-f>Shark</th><th>When</th></tr>
       ${SEL.runs.map(r=>`<tr><td>${GN[r.game]||r.game}</td><td>${r.data.score??r.data.shield??''}</td><td>${r.data.health??''}</td><td>${r.data.credit??''}</td><td>${r.data.usedShark?'<span class="bad">Yes</span>':'No'}</td><td data-v="${esc(r.created_at)}">${when(r.created_at)}</td></tr>`).join('')||'<tr class="empty"><td colspan="6" class="muted">No finished games yet.</td></tr>'}</table></div></div>
     <div><h2>Activity</h2><div class="tw"><table data-t="pact"><tr><th>When</th><th data-f>What</th><th data-f>Game</th><th>Detail</th></tr>${SEL.activity.map(a=>`<tr><td data-v="${esc(a.at)}">${when(a.at)}</td><td data-fv="${a.type}"><span class="pill t-${a.type}">${a.type}</span></td><td>${GN[a.game]||''}</td><td class="muted">${a.detail.secs?mins(a.detail.secs):''}${a.detail.score!=null?' score '+a.detail.score:''}${a.detail.returning?' returning':''}</td></tr>`).join('')}</table></div></div></div></div>`;
@@ -243,7 +244,7 @@ function rangeBar(){
 function dash(){
   return `<header><h1><img src="brand/icon.svg" alt="">Choko HQ</h1><div class="row"><span class="muted">${esc(ME.username)} (sudo)</span>
     <button id="refresh">↻ Refresh</button><a class="btn" href="/api/sudo/activity.csv">⬇ Activity CSV</a><a class="btn" href="/api/runs.csv">⬇ Results CSV</a><button id="logout">Log out</button></div></header>
-    ${rangeBar()}${err?`<p class="err">${esc(err)}</p>`:''}${kpis()}${detail()}${impact()}${stuck()}${compare()}${dropoff()}${daily()}${gamesTable()}${groupsTable()}${accounts()}${security()}${playersTable()}${feed()}`;
+    ${rangeBar()}${err?`<p class="err">${esc(err)}</p>`:''}${kpis()}${impact()}${stuck()}${compare()}${dropoff()}${daily()}${gamesTable()}${groupsTable()}${accounts()}${security()}${playersTable()}${SELFROM!=='feed'?detail():''}${feed()}${SELFROM==='feed'?detail():''}`;
 }
 /* ---- sortable, filterable tables: click a header to sort; search box + dropdown filters; CSV of what you see ---- */
 const TS={};
@@ -305,7 +306,7 @@ function render(){
   }
   $('refresh').onclick=async()=>{ await load(); if(SEL) await openPlayer(SEL.player.id,true); render(); };
   $('logout').onclick=async()=>{ try{ await api('/api/logout',{method:'POST',body:'{}'}); }catch(e){} ME=null; D=null; SEL=null; clearInterval(timer); render(); };
-  app.querySelectorAll('[data-p]').forEach(tr=>tr.onclick=()=>openPlayer(tr.dataset.p));
+  app.querySelectorAll('[data-p]').forEach(tr=>tr.onclick=()=>{ const t=tr.closest('table'); SELFROM=t&&t.dataset.t==='feed'?'feed':'players'; openPlayer(tr.dataset.p); });
   if($('pinr')) $('pinr').onclick=async()=>{ const p=SEL.player; if(!confirm(`Reset ${p.name}'s PIN? They choose a new one next time they join.`)) return;
     try{ await api('/api/reset-pin',{method:'POST',body:JSON.stringify({profile_id:p.id})}); alert('PIN reset.'); }catch(e){ alert('Could not reset: '+e.message); } };
   if($('delp')) $('delp').onclick=async()=>{ const p=SEL.player;
@@ -327,7 +328,7 @@ function render(){
   $('addu').onclick=async()=>{ try{ await api('/api/sudo/users',{method:'POST',body:JSON.stringify({username:$('nu').value.trim(),password:$('np').value,school:$('ns').value.trim()})});
       umsg={ok:true,t:'Facilitator added.'}; await load(); }catch(e){ umsg={ok:false,t:e.message}; } render(); };
 }
-async function openPlayer(id,quiet){ try{ SEL=await api('/api/sudo/player?id='+encodeURIComponent(id)); }catch(e){ SEL=null; } if(!quiet){ render(); window.scrollTo({top:0,behavior:'smooth'}); } }
+async function openPlayer(id,quiet){ try{ SEL=await api('/api/sudo/player?id='+encodeURIComponent(id)); }catch(e){ SEL=null; } if(!quiet){ render(); const d=document.querySelector('.card.detail'); if(d) d.scrollIntoView({behavior:'smooth',block:'start'}); } }
 async function boot(){
   try{ ME=await api('/api/me'); }catch(e){ ME=null; }
   if(ME && ME.role!=='sudo'){ err='This account is not a sudo user.'; ME=null; try{ await api('/api/logout',{method:'POST',body:'{}'}); }catch(e){} }

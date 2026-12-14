@@ -62,3 +62,4 @@
   .off td{opacity:.55}
   th.asc::after{content:" ▲";color:var(--gold)} th.desc::after{content:" ▼";color:var(--gold)}
   th:hover{color:var(--ink)}
+.detail code.pid{user-select:all;font-size:.85em}

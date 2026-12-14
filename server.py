@@ -1672,7 +1672,7 @@ def main():
         return cli_cleanup(con, a.inactive_days, a.dry_run)
     if a.command == "delete-player":
         if not a.username or not PROFILE_RE.match(a.username):
-            sys.exit("Usage: python3 server.py delete-player <PROFILE_ID>   (find it in HQ: open the player, it's in the address bar of the request / CSV)")
+            sys.exit("Usage: python3 server.py delete-player <PROFILE_ID>   (in HQ, click the player: the Profile ID is under their name)")
         who = delete_player(con, a.username)
         if not who:
             sys.exit("No such player.")
