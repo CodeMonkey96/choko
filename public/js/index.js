@@ -14,7 +14,8 @@ const GAMES=[
   {id:'jse-climb',href:'jse-climb.html',ic:'📈',n:'JSE Climb',tag:'12 min',d:'Grow R10,000 in shares. Can you beat Lazy Lerato?',c:'var(--violet)'}
 ];
 const next=new URLSearchParams(location.search).get('next');
-let step=P.get()?'games':'code', group=null, err='', busy=false, codeVal='';
+const qpCode=(new URLSearchParams(location.search).get('code')||'').trim().toUpperCase().slice(0,12);
+let step=P.get()?'games':'code', group=null, err='', busy=false, codeVal=qpCode;
 const GRADES={junior:[4,5,6,7],middle:[8,9],senior:[10,11,12]}, AGE_MIN=8, AGE_MAX=21;
 let pinGrade='', pinAge='';
 let pinName='', pin={mode:'create',kind:'digits',stage:'first',val:'',first:''};

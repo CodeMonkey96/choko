@@ -181,8 +181,12 @@ function codesView(){
 function printCode(code){
   const g=GROUPS.find(x=>x.code===code); if(!g) return;
   const w=window.open("","_blank"); if(!w) return;
-  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Choko code ${esc(code)}</title><style>body{font-family:Nunito,Arial,sans-serif;text-align:center;color:#14213D;padding:40px}img{height:60px}.c{font-size:96px;font-weight:900;letter-spacing:.12em;margin:20px 0;border:6px dashed #12A150;border-radius:24px;padding:20px}.s{font-size:22px}@media print{button{display:none}}</style></head><body>
-    <img src="${location.origin}/brand/logo.svg" alt="Choko"><h1>${esc(g.name||g.label)}</h1><p class="s">1. Open <b>${esc(location.host)}</b><br>2. Type this code, then your first name</p><div class="c">${esc(code)}</div><p class="s">${esc(g.label)}${g.school?" · "+esc(g.school):""}</p><button id="pr">Print</button></body></html>`);
+  const joinUrl=`${location.origin}/?code=${encodeURIComponent(code)}`;
+  let qr=""; try{ qr=window.ChokoQR?window.ChokoQR.toSVG(joinUrl,{moduleSize:6}):""; }catch(e){}
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Choko code ${esc(code)}</title><style>body{font-family:Nunito,Arial,sans-serif;text-align:center;color:#14213D;padding:40px}img{height:60px}.c{font-size:96px;font-weight:900;letter-spacing:.12em;margin:20px 0;border:6px dashed #12A150;border-radius:24px;padding:20px}.s{font-size:22px}.qr{margin:10px auto}.qr svg{display:block;margin:0 auto}@media print{button{display:none}}</style></head><body>
+    <img src="${location.origin}/brand/logo.svg" alt="Choko"><h1>${esc(g.name||g.label)}</h1>
+    ${qr?`<div class="qr">${qr}</div><p class="s">Scan with a phone camera, or:</p>`:""}
+    <p class="s">1. Open <b>${esc(location.host)}</b><br>2. Type this code, then your first name</p><div class="c">${esc(code)}</div><p class="s">${esc(g.label)}${g.school?" · "+esc(g.school):""}</p><button id="pr">Print</button></body></html>`);
   w.document.close();
   const pb=w.document.getElementById("pr"); if(pb) pb.onclick=()=>w.print();
 }
