@@ -1,8 +1,11 @@
 /* Choko · index.html (script 1) · © Choko. All rights reserved. */
 (function(){
 const P=FinLitProfile, app=document.getElementById('app'), T=(s,...v)=>window.FLT?FLT(s,...v):s;
-const OFFLINE_CODES={FIN47:'junior',FIN89:'middle',FIN1012:'senior'}; // only used when the server can't be reached
 const LABEL={junior:'Grade 4–7',middle:'Grade 8–9',senior:'Grade 10–12'};
+// Codes this device has checked with the server before (code -> age group), so offline joining only
+// works for a class this device actually saw was real at least once - never a guessed/shared code.
+function knownCodes(){ try{ return JSON.parse(localStorage.getItem('choko_known_codes')||'{}'); }catch(e){ return {}; } }
+function rememberCode(code,age){ try{ const k=knownCodes(); k[code]=age; localStorage.setItem('choko_known_codes',JSON.stringify(k)); }catch(e){} }
 const GAMES=[
   {id:'budget-month',href:'data-airtime-budget.html',ic:'💰',n:'Budget',tag:'1 month · 10 min',d:'Split your pocket money into jars and survive four weeks of surprises.',c:'var(--teal)'},
   {id:'budget-year',href:'money-year.html',ic:'📅',n:'The Year',tag:'12 months · play over time',d:'Changing income, rising prices, investing, scams and two big goals.',c:'var(--coral)'},
@@ -81,10 +84,11 @@ async function checkCode(){
     const r=await fetch('/api/code?code='+encodeURIComponent(code));
     if(r.status===404){ err=T("That code doesn't work. Check it with your teacher."); }
     else if(r.status===429){ err='Too many tries. Wait a minute.'; }
-    else if(r.ok){ group=await r.json(); step='name'; }
+    else if(r.ok){ group=await r.json(); rememberCode(group.code,group.age); step='name'; }
     else throw 0;
   }catch(e){
-    if(OFFLINE_CODES[code]){ group={code,age:OFFLINE_CODES[code],label:LABEL[OFFLINE_CODES[code]],offline:true}; step='name'; }
+    const known=knownCodes()[code];
+    if(known){ group={code,age:known,label:LABEL[known],offline:true}; step='name'; }
     else err=T("That code doesn't work. Check it with your teacher.");
   }
   busy=false; render();

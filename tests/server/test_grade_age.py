@@ -8,21 +8,25 @@ JOIN = {"code": "FIN89", "name": "Thandi", "pin": "4817"}
 class GradeAgeTest(unittest.TestCase):
     def test_a_new_learner_must_give_grade_and_age(self):
         with ChokoTestServer() as srv:
+            srv.set_code("FIN89", "middle")
             status, body = srv.post("/api/join", JOIN)
         self.assertEqual((status, body["error"]), (400, "need_grade_age"))
 
     def test_a_grade_outside_the_class_age_group_is_refused(self):
         with ChokoTestServer() as srv:   # FIN89 is Grade 8–9
+            srv.set_code("FIN89", "middle")
             status, body = srv.post("/api/join", dict(JOIN, grade=11, age_years=16))
         self.assertEqual((status, body["error"], body["grades"]), (400, "bad_grade", [8, 9]))
 
     def test_an_impossible_age_is_refused(self):
         with ChokoTestServer() as srv:
+            srv.set_code("FIN89", "middle")
             status, body = srv.post("/api/join", dict(JOIN, grade=9, age_years=3))
         self.assertEqual((status, body["error"]), (400, "bad_age"))
 
     def test_teachers_and_hq_see_grade_and_age(self):
         with ChokoTestServer() as srv:
+            srv.set_code("FIN89", "middle")
             status, joined = srv.post("/api/join", dict(JOIN, grade=9, age_years=14))
             self.assertEqual((status, joined["grade"], joined["age_years"]), (200, 9, 14))
             srv.login_as_admin()
@@ -35,6 +39,7 @@ class GradeAgeTest(unittest.TestCase):
 
     def test_a_returning_learner_can_sign_in_without_them_and_keeps_them(self):
         with ChokoTestServer() as srv:
+            srv.set_code("FIN89", "middle")
             srv.post("/api/join", dict(JOIN, grade=8, age_years=13))
             status, again = srv.post("/api/join", JOIN)
             self.assertEqual(status, 200)

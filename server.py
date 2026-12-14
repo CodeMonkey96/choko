@@ -69,7 +69,7 @@ from datetime import datetime, timezone
 from http import HTTPStatus
 from http.cookies import SimpleCookie
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, quote, urlparse
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 PUBLIC_DIR = os.environ.get("MM_PUBLIC_DIR") or os.path.join(BASE_DIR, "public")   # MM_PUBLIC_DIR=dist/public serves the release build
@@ -135,8 +135,10 @@ def grade_and_age(body, band):
     if years is not None and not AGE_MIN <= years <= AGE_MAX:
         return None, None, "bad_age"
     return grade, years, ""
-DEFAULT_CODES = [("FIN47", "junior"), ("FIN89", "middle"), ("FIN1012", "senior")]
+DEFAULT_CODES = [("FIN47", "junior"), ("FIN89", "middle"), ("FIN1012", "senior")]  # old demo codes: no longer seeded, only used by remove-demo-codes
 CODE_RE = re.compile(r"^[A-Z0-9]{3,12}$")
+USERNAME_RE = re.compile(r"^[A-Za-z0-9_.-]{3,40}$")
+GUESSABLE_USERNAMES = {"admin", "sudo", "root", "administrator", "test", "teacher", "user"}
 PROFILE_RE = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
 RUN_ID_RE = re.compile(r"^[A-Za-z0-9_-]{8,64}$")
 INACTIVE_DAYS = 730           # cleanup: learners not seen for 2 years
@@ -275,9 +277,6 @@ def init_db(con):
     if "mfa" not in scols:   # v15: session passed two-factor; tokens are now stored hashed, so old sessions end
         con.execute("ALTER TABLE sessions ADD COLUMN mfa INTEGER NOT NULL DEFAULT 0")
         con.execute("DELETE FROM sessions")
-    if con.execute("SELECT COUNT(*) FROM groups").fetchone()[0] == 0:
-        for code, age in DEFAULT_CODES:
-            con.execute("INSERT INTO groups(code,age,created_at) VALUES(?,?,?)", (code, age, now_iso()))
     con.commit()
     if con.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0:
         # No default account any more. The first account is always an HQ (sudo) account, which needs two-factor.
@@ -298,12 +297,39 @@ def hosting_problems(con):
     problems = []
     if not SUDO_2FA:
         problems.append("MM_SUDO_2FA=0 turns off two-factor for HQ. Remove it: HQ must need two-factor online.")
-    if not con.execute("SELECT 1 FROM users WHERE role='sudo' AND active=1").fetchone():
+    sudo_rows = con.execute("SELECT username FROM users WHERE role='sudo' AND active=1").fetchall()
+    if not sudo_rows:
         problems.append("there is no HQ (sudo) account. Create one: python3 server.py add-sudo <name>")
+    elif SUDO_2FA:
+        # an HQ account without two-factor could be taken over online: whoever guesses the password first
+        # could register their own phone through /api/2fa/setup and become HQ. Set it up locally instead.
+        for r in con.execute("SELECT username FROM users WHERE role='sudo' AND active=1 AND totp_secret=''").fetchall():
+            problems.append(f"HQ account '{r['username']}' doesn't have two-factor set up yet. "
+                            f"Set it up on the local machine: python3 server.py setup-2fa {r['username']}")
     for r in con.execute("SELECT username FROM users WHERE active=1").fetchall():
         if check_login(con, r["username"], "p4ssw0rd"):
             problems.append(f"'{r['username']}' still uses the old default password. Change it: python3 server.py set-password {r['username']}")
+    demo_present = [c for c, _ in DEFAULT_CODES if con.execute("SELECT 1 FROM groups WHERE code=?", (c,)).fetchone()]
+    if demo_present:
+        problems.append("the demo class codes (" + ", ".join(demo_present) +
+                        ") still exist, so anyone can join them. Remove them: python3 server.py remove-demo-codes")
+    if SECURE_COOKIES and not TRUST_PROXY:
+        problems.append("MM_SECURE_COOKIES=1 without MM_TRUST_PROXY=1: behind Cloudflare Tunnel or Caddy, set MM_TRUST_PROXY=1 "
+                        "(otherwise one visitor's wrong passwords or PINs lock out everyone, since every visitor looks like 127.0.0.1).")
+    for r in con.execute("SELECT username, role FROM users WHERE active=1").fetchall():
+        name = r["username"].lower()
+        if name in GUESSABLE_USERNAMES or name == r["role"]:
+            problems.append(f"rename or replace '{r['username']}': easy-to-guess usernames make password guessing easier.")
     return problems
+
+
+def trust_proxy_host_problem(host):
+    """MM_TRUST_PROXY trusts the forwarded-IP header, but only from 127.0.0.1/::1 (see Handler.ip()). If Choko itself
+    listened on a public interface with MM_TRUST_PROXY=1, an outside visitor could fake that header directly."""
+    if TRUST_PROXY and host not in ("127.0.0.1", "::1"):
+        return (f"MM_TRUST_PROXY=1 but --host is '{host}': outside visitors could fake the forwarded-IP header and spoof "
+                "their IP. Bind to 127.0.0.1 (or ::1) and put Cloudflare Tunnel / Caddy in front of it instead.")
+    return None
 
 
 def diff_map(raw):
@@ -511,6 +537,23 @@ def totp_check(secret, code, last_step=0):
         if st > last_step and hmac.compare_digest(totp_code(secret, st), code):
             return st
     return 0
+
+
+def setup_2fa_for_user(con, username, code, secret=None):
+    """Turn on two-factor for `username` from the local machine (the CLI's setup-2fa), never from a request.
+    Pass a known `secret` for tests; the CLI generates a fresh one. Returns the secret once it's confirmed
+    with a matching `code`, or None if the user is unknown, already has two-factor, or the code didn't match."""
+    row = con.execute("SELECT id, totp_secret FROM users WHERE username=?", (username,)).fetchone()
+    if not row or row["totp_secret"]:
+        return None
+    secret = secret or totp_new_secret()
+    st = totp_check(secret, code)
+    if not st:
+        return None
+    con.execute("UPDATE users SET totp_secret=?, totp_pending='', totp_last=? WHERE id=?", (secret, st, row["id"]))
+    con.commit()
+    audit(con, "cli", "2fa_enabled", username, "", "command line")
+    return secret
 
 
 PENDING_2FA = {}   # ticket -> (user_id, expires, tries)
@@ -927,6 +970,10 @@ class Handler(SimpleHTTPRequestHandler):
             u = self.session_user()
             if not u:
                 return self.error(401, "not logged in")
+            if SECURE_COOKIES and (u["role"] == "sudo" or u.get("need_2fa")):
+                # online, an HQ account without two-factor could be registered to someone else's phone first.
+                # Teachers keep setting up two-factor this way; HQ does it locally with setup-2fa instead.
+                return self.error(403, "Set up two-factor for HQ accounts on the local machine first.")
             with _db_lock:
                 if url.path == "/api/2fa/setup":
                     if u["has_2fa"]:
@@ -934,9 +981,9 @@ class Handler(SimpleHTTPRequestHandler):
                     secret = totp_new_secret()
                     self.con.execute("UPDATE users SET totp_pending=? WHERE id=?", (secret, u["id"]))
                     self.con.commit()
-                    label = "Choko:" + u["username"]
+                    label = quote("Choko:" + u["username"], safe="")
                     return self.send_json({"secret": " ".join(secret[i:i + 4] for i in range(0, len(secret), 4)),
-                                           "uri": f"otpauth://totp/{label}?secret={secret}&issuer=Choko"})
+                                           "uri": f"otpauth://totp/{label}?secret={secret}&issuer={quote('Choko', safe='')}"})
                 row = self.con.execute("SELECT totp_pending, totp_secret FROM users WHERE id=?", (u["id"],)).fetchone()
                 if row["totp_secret"]:
                     return self.error(409, "two-factor is already on")
@@ -1218,7 +1265,7 @@ class Handler(SimpleHTTPRequestHandler):
             username = str(body.get("username", "")).strip()[:40]
             password = str(body.get("password", ""))
             school = str(body.get("school", "")).strip()[:60]
-            if not re.match(r"^[A-Za-z0-9_.-]{3,40}$", username):
+            if not USERNAME_RE.match(username):
                 return self.error(400, "username: 3+ letters/numbers")
             if password_problem(password, username):
                 return self.error(400, password_problem(password, username))
@@ -1537,6 +1584,49 @@ def cli_cleanup(con, days, dry):
     print("Done. Deleted data can't be recovered (except from backups made before today).")
 
 
+def cli_setup_2fa(con, username):
+    """Turn on two-factor for an HQ (sudo) account from the machine itself: run this locally, never over
+    the public tunnel. Prints the secret and a QR-friendly otpauth URI, then confirms with a 6-digit code."""
+    row = con.execute("SELECT totp_secret FROM users WHERE username=?", (username,)).fetchone()
+    if not row:
+        sys.exit("No such user.")
+    if row["totp_secret"]:
+        sys.exit(f"'{username}' already has two-factor set up. Use reset-2fa first if you need to redo it.")
+    secret = totp_new_secret()
+    label = quote("Choko:" + username, safe="")
+    uri = f"otpauth://totp/{label}?secret={secret}&issuer={quote('Choko', safe='')}"
+    print(f"Secret: {' '.join(secret[i:i + 4] for i in range(0, len(secret), 4))}")
+    print(f"Or add it with this URI (works as a QR code too): {uri}")
+    code = input("6-digit code from the app: ").strip()
+    if not setup_2fa_for_user(con, username, code, secret=secret):
+        sys.exit("That code didn't match. Run this again and try the newest code.")
+    print(f"Two-factor turned on for '{username}'.")
+
+
+def cli_remove_demo_codes(con):
+    codes = [c for c, _ in DEFAULT_CODES]
+    cur = con.execute("DELETE FROM groups WHERE code IN (%s)" % ",".join("?" * len(codes)), codes)
+    con.commit()
+    audit(con, "cli", "demo_codes_removed", ", ".join(codes), "", f"{cur.rowcount} removed")
+    print(f"Removed {cur.rowcount} demo class code(s) ({', '.join(codes)}). Any learners and results already in them are kept.")
+
+
+def cli_rename_user(con, old, new):
+    if not USERNAME_RE.match(new):
+        sys.exit("New username: 3+ letters, numbers, dot, underscore or hyphen")
+    row = con.execute("SELECT id FROM users WHERE username=?", (old,)).fetchone()
+    if not row:
+        sys.exit("No such user.")
+    try:
+        con.execute("UPDATE users SET username=? WHERE id=?", (new, row["id"]))
+    except sqlite3.IntegrityError:
+        sys.exit("That username already exists.")
+    con.execute("DELETE FROM sessions WHERE user_id=?", (row["id"],))
+    con.commit()
+    audit(con, "cli", "user_renamed", new, "", f"was '{old}'")
+    print(f"Renamed '{old}' to '{new}'. They're logged out everywhere and sign in with the new name next time.")
+
+
 # ------------------------------------------------------------------------- cli
 def ask_password(confirm=True):
     pw = getpass.getpass("New password: ")
@@ -1551,9 +1641,10 @@ def main():
     p = argparse.ArgumentParser(description="Choko local server")
     p.add_argument("command", nargs="?", default="serve",
                    choices=["serve", "set-password", "add-user", "delete-user", "list-users", "add-sudo", "set-code", "list-codes",
-                            "backup", "restore", "cleanup", "delete-player", "reset-2fa", "audit"])
+                            "backup", "restore", "cleanup", "delete-player", "reset-2fa", "setup-2fa", "remove-demo-codes",
+                            "rename-user", "audit"])
     p.add_argument("username", nargs="?")
-    p.add_argument("extra", nargs="?", help="age group for set-code: junior, middle or senior")
+    p.add_argument("extra", nargs="?", help="age group for set-code (junior, middle or senior), or the new name for rename-user")
     p.add_argument("--host", default="127.0.0.1", help="use 0.0.0.0 to allow other devices on your network")
     p.add_argument("--port", type=int, default=8000)
     p.add_argument("--keep", type=int, default=14, help="backup: how many backups to keep")
@@ -1592,6 +1683,16 @@ def main():
         audit(con, "cli", "2fa_reset", a.username, "", "command line")
         print(f"Two-factor turned off for '{a.username}'. They set it up again at their next HQ login.")
         return
+    if a.command == "setup-2fa":
+        if not a.username:
+            sys.exit("Usage: python3 server.py setup-2fa <username>   (run this on the machine itself, never over the public tunnel)")
+        return cli_setup_2fa(con, a.username)
+    if a.command == "remove-demo-codes":
+        return cli_remove_demo_codes(con)
+    if a.command == "rename-user":
+        if not a.username or not a.extra:
+            sys.exit("Usage: python3 server.py rename-user <old> <new>")
+        return cli_rename_user(con, a.username, a.extra)
     if a.command == "audit":
         for r in con.execute("SELECT at, actor, action, target, ip, detail FROM audit ORDER BY id DESC LIMIT 50"):
             print(f"  {r['at']}  {r['actor']:<14} {r['action']:<22} {r['target']:<24} {r['ip']:<16} {r['detail']}")
@@ -1650,6 +1751,9 @@ def main():
                 sys.exit("No such user.")
         return
 
+    host_problem = trust_proxy_host_problem(a.host)
+    if host_problem:
+        sys.exit("Not starting: " + host_problem)
     problems = hosting_problems(con)
     if SECURE_COOKIES and problems:
         sys.exit("Not starting: this looks like an online (HTTPS) setup, and it isn't safe yet:\n  - " + "\n  - ".join(problems))

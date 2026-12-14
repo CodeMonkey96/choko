@@ -89,6 +89,9 @@ class HostingCheckTest(unittest.TestCase):
         with mock.patch.dict(os.environ, {"MM_ADMIN_PASSWORD": ""}):
             server.init_db(con)
         server.create_user(con, "boss", password, role=role)
+        if role == "sudo":   # a "safe" HQ account already has two-factor set up
+            con.execute("UPDATE users SET totp_secret=? WHERE username='boss'", (server.totp_new_secret(),))
+            con.commit()
         return con
 
     def test_a_safe_setup_has_no_problems(self):

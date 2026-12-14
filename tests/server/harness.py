@@ -108,3 +108,11 @@ class ChokoTestServer:
         status, body = self.get("/api/runs?game=" + game)
         assert status == 200, (status, body)
         return body["runs"]
+
+    def set_code(self, code, age, name=None):
+        """Create (or replace) a class code directly in the test database, the way the `set-code` CLI does.
+        Demo codes aren't seeded any more, so tests that need a fixed code (not a random facilitator one) use this."""
+        first = self.con.execute("SELECT id FROM users ORDER BY id LIMIT 1").fetchone()
+        self.con.execute("INSERT OR REPLACE INTO groups(code,age,created_at,owner_id,name) VALUES(?,?,?,?,?)",
+                         (code, age, server.now_iso(), first["id"] if first else None, name or server.AGES.get(age, "")))
+        self.con.commit()

@@ -41,8 +41,11 @@ window.ChokoSetup2FA=function(){
     document.body.appendChild(ov); return ov; };
   return new Promise(async res=>{
     let key; try{ key=await post("/api/2fa/setup",{}); }catch(e){ const o=box(`<p>${e.message}</p><button id="x" style="font:inherit;font-weight:800;border:0;border-radius:12px;padding:10px 14px;background:#F3EEE3">OK</button>`); o.querySelector("#x").onclick=()=>{ o.remove(); res(false); }; return; }
+    let qr=""; try{ qr=window.ChokoQR?window.ChokoQR.toSVG(key.uri,{moduleSize:6}):""; }catch(e){}
     const o=box(`<h2 style="margin:0 0 6px">🔐 Turn on two-factor</h2>
-      <ol style="padding-left:18px;line-height:1.6;color:#5A6378"><li>Install Google Authenticator or Microsoft Authenticator.</li><li>Tap <b>+</b> → <b>Enter a setup key</b>, name it <b>Choko</b>, time based, and type this key:</li></ol>
+      <ol style="padding-left:18px;line-height:1.6;color:#5A6378"><li>Install Google Authenticator or Microsoft Authenticator.</li><li>Tap <b>+</b> → <b>Scan a QR code</b> and scan this:</li></ol>
+      ${qr?`<div style="display:flex;justify-content:center;padding:6px 0">${qr}</div>`:""}
+      <p style="color:#5A6378;font-size:.9rem">Can't scan? Tap <b>Enter a setup key</b> instead, name it <b>Choko</b>, time based, and type this key:</p>
       <div style="font-family:ui-monospace,monospace;background:#F3EEE3;border-radius:10px;padding:10px;word-break:break-all;user-select:all">${key.secret}</div>
       <p style="color:#5A6378">3. Type the 6-digit code the app shows:</p>
       <input id="c" inputmode="numeric" maxlength="7" placeholder="123 456" style="width:100%;box-sizing:border-box;font:inherit;font-size:1.4rem;text-align:center;letter-spacing:.2em;padding:8px;border:2px solid #E4DCCB;border-radius:12px">

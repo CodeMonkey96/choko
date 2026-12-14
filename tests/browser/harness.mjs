@@ -1,7 +1,7 @@
 // Real-browser checks: starts server.py on a temporary database and drives headless Chrome
 // through the DevTools protocol. Needs Google Chrome (or set CHROME=/path/to/chrome) and Node 22+;
 // no npm installs.
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -35,6 +35,10 @@ export async function startChoko() {
     env: { ...process.env, MM_DB_PATH: join(dir, "test.db"), MM_ADMIN_PASSWORD: "browser-test-password-1", MM_SUDO_2FA: "0" },
   });
   await waitFor(async () => (await fetch(base + "/api/health")).ok);
+  // demo codes aren't seeded any more: give these tests the one fixed class code they rely on (page.signIn's default)
+  spawnSync("python3", ["server.py", "set-code", "FIN89", "middle"], {
+    cwd: ROOT, env: { ...process.env, MM_DB_PATH: join(dir, "test.db") },
+  });
 
   const dport = 9400 + Math.floor(Math.random() * 500);
   const chrome = spawn(findChrome(), ["--headless=new", "--no-sandbox", "--disable-gpu",

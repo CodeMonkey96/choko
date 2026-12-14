@@ -37,17 +37,24 @@ python3 server.py
 
 Open **http://localhost:8000**.
 
-A new database has **no accounts**. Create your own HQ (sudo) account first, then sign in at `/hq.html` and set up two-factor:
+A new database has **no accounts** and **no demo class codes**. Create your own HQ (sudo) account and set up its two-factor on this machine (never over a public tunnel), then sign in at `/hq.html`:
 
 ```bash
 python3 server.py add-sudo yourname
+python3 server.py setup-2fa yourname
 ```
 
-Then add teachers in HQ → Staff, or with `python3 server.py add-user teacher1`.
+Then add teachers in HQ → Staff, or with `python3 server.py add-user teacher1`. Facilitators create their own classes from the Facilitator page (My classes). An older database that still has the FIN47/FIN89/FIN1012 demo codes can drop them with `python3 server.py remove-demo-codes` (any learners and results already in them are kept).
 
-**Who can do what:** teachers sign in to the Facilitator page and see only their own classes (dashboard, learner progress, PIN resets, difficulty, new classes). Everything that exports or deletes data is **HQ only**: CSV downloads, clearing results, deleting a class, deleting a learner, the all-classes funnel. HQ needs two-factor.
+**Who can do what:** teachers sign in to the Facilitator page and see only their own classes (dashboard, learner progress, PIN resets, difficulty, new classes). Everything that exports or deletes data is **HQ only**: CSV downloads, clearing results, deleting a class, deleting a learner, the all-classes funnel. HQ needs two-factor, and only sets it up locally with `setup-2fa` — once the server is hosted online, HQ accounts can no longer register two-factor through the browser.
 
-**Before putting it online:** when `MM_SECURE_COOKIES=1` is set, the server refuses to start if two-factor for HQ is switched off (`MM_SUDO_2FA=0`), if there's no HQ account, or if any account still has the old default password.
+**Before putting it online**, start it with the full hosted command:
+
+```bash
+MM_SECURE_COOKIES=1 MM_TRUST_PROXY=1 python3 server.py --host 127.0.0.1
+```
+
+With `MM_SECURE_COOKIES=1` set, the server refuses to start if: two-factor for HQ is switched off (`MM_SUDO_2FA=0`); there's no HQ account, or an HQ account hasn't set up two-factor yet (`setup-2fa`); any account still has the old default password; the demo class codes still exist (`remove-demo-codes`); `MM_TRUST_PROXY=1` isn't set (without it, everyone behind the tunnel looks like the same visitor, so one person's wrong passwords or PINs lock out everyone); or a staff username is easy to guess, like `admin` or `teacher` (`rename-user <old> <new>` fixes that). See **SECURITY.md** for the full go-live checklist and hosting through Cloudflare Tunnel.
 
 Stop the server with `Ctrl+C`.
 
@@ -173,7 +180,7 @@ Requires SQLite 3.24+ (included with any recent Python).
 ## v8: welcome page, player profiles, save & exit, HQ
 
 - **Welcome page (`index.html`):** learners type their group's **game code**, then their **first name**, then pick a game. The code sets their age group, look and level. The same name + code later = the same player, so progress and history follow them. "Switch player" at the top lets someone else play on the same device.
-- **Game codes (one per group):** `FIN47` (Grade 4–7), `FIN89` (Grade 8–9), `FIN1012` (Grade 10–12). Only these codes work. Facilitators see them at the top of the Facilitator page. Change one with `python3 server.py set-code NEWCODE junior` (or `middle` / `senior`); see them with `python3 server.py list-codes`.
+- **Game codes (one per group):** a class code sets the group's age band. Facilitators see their own codes at the top of the Facilitator page. Add or change one with `python3 server.py set-code NEWCODE junior` (or `middle` / `senior`); see them with `python3 server.py list-codes`. (Early versions seeded three fixed demo codes on every new database; they're no longer seeded, since a public code anyone can guess defeats the point of a class code — see SECURITY.md.)
 - **Back button** (top left of every page). In the middle of a game it asks first: *Save & exit* or *Keep playing*. The game is saved on the device for that player; next time they open the game they get *Continue* or *Start over*. Closing the browser mid-game also saves. The Year keeps using its own save.
 - **Player profiles and activity** (`finlit-profile.js` + new `profiles`, `activity` and `groups` tables): joins, game opens, saves/exits (with time played), resumes and finishes are logged, and every finished game is linked to the player.
 - **Secret HQ page for sudo users: `/hq.html`** (not linked anywhere in the app). Create a sudo user with `python3 server.py add-sudo NAME`. HQ shows players, activity per day, a live activity feed, a games funnel (opened → saved & exited → resumed → finished), groups, each player's full timeline and results, staff accounts, and CSV downloads of all activity and all results. Facilitators can't open it.
@@ -195,7 +202,7 @@ Requires SQLite 3.24+ (included with any recent Python).
 
 ## v10: own classes, rewards, lesson packs, languages, install, pilot report
 
-- **Facilitators own their classes.** Facilitator → *My classes* → pick one of 9 ready-made templates (Starter / Standard / Challenge for each age group) → name it → get a 5-character code (no 0/O or 1/I mix-ups). Each facilitator sees only their own classes, learners and results; sudo sees everything. Print a big **code card** for the board. Sudo can add facilitator accounts in HQ (with their school), or use `python3 server.py add-user NAME`. The original demo codes (FIN47, FIN89, FIN1012) belong to the first account (admin).
+- **Facilitators own their classes.** Facilitator → *My classes* → pick one of 9 ready-made templates (Starter / Standard / Challenge for each age group) → name it → get a 5-character code (no 0/O or 1/I mix-ups). Each facilitator sees only their own classes, learners and results; sudo sees everything. Print a big **code card** for the board. Sudo can add facilitator accounts in HQ (with their school), or use `python3 server.py add-user NAME`.
 - **Rewards across games** (worked out on the server from every finished game): XP, 6 levels (Rookie Saver → Choko Legend) and 13 badges (Debt-Free, Scam Buster, Beat Lerato, Hard Mode Hero…). A pop-up celebrates new badges and level-ups. Learners have a **profile page** (`me.html`, ☰ → My profile & badges) and a printable **certificate** (`certificate.html`). Facilitators see levels and print certificates from the Dashboard (🏆 Learner progress).
 - **Teacher lesson packs** (`lessons.html`): one 45–60 minute lesson per game, mapped to CAPS Life Skills (Gr 4–6), EMS (Gr 7–9) and Life Orientation (Gr 10–12): outcomes, key words, lesson flow, discussion questions per age group, a worksheet, rubric, family task and dashboard tips. Print one game or the whole pack. Check against your school's Annual Teaching Plan.
 - **Languages** (`finlit-i18n.js`): English, Afrikaans, isiZulu and Setswana, chosen on the welcome page or in the ☰ menu. Translated: welcome page, menu, pop-ups, health bar and lenders, quiz look, rewards and profile, and the full **Bank Match** game and **JSE Climb** headlines and buttons. **These are draft translations: have native speakers check them.** Still English: the stories and quiz questions in Budget, The Year and Scam Spotter (The Year keeps its own Afrikaans/isiZulu labels).

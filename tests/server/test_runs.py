@@ -36,6 +36,7 @@ class SaveRunTest(unittest.TestCase):
 
     def test_the_learner_on_the_run_is_kept_whoever_is_signed_in(self):
         with ChokoTestServer() as srv:
+            srv.set_code("FIN89", "middle")
             _, joined = srv.post("/api/join", {"code": "FIN89", "name": "Thandi", "pin": "4817", "grade": 9, "age_years": 14})
             srv.login_as_admin()
             srv.post("/api/runs", {"game": "bank-match", "profile_id": joined["id"], "run_id": "r-0003-abcdef",

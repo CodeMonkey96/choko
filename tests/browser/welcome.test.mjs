@@ -34,3 +34,27 @@ test("Welcome page: a new learner picks grade and age next to their name, and HQ
     await page.close();
   }
 });
+
+test("Welcome page: a device that checked a code online can still join it offline; a code it never checked can't", { skip }, async () => {
+  const page = await startChoko();
+  try {
+    await page.open("/index.html");
+    await page.eval(`document.getElementById("code").value="FIN89"; document.getElementById("goCode").click(); true`);
+    await page.waitFor(`!!document.getElementById("grade")`);   // accepted online, and now remembered on this device
+    await page.eval(`document.getElementById("backCode").click(); true`);
+    await page.waitFor(`!!document.getElementById("code")`);
+
+    await page.offline(true);
+    await page.eval(`document.getElementById("code").value="FIN89"; document.getElementById("goCode").click(); true`);
+    await page.waitFor(`!!document.getElementById("grade")`);   // still gets in, offline, because this device remembered it
+    await page.eval(`document.getElementById("backCode").click(); true`);
+    await page.waitFor(`!!document.getElementById("code")`);
+
+    await page.eval(`document.getElementById("code").value="NEVERSEEN1"; document.getElementById("goCode").click(); true`);
+    await page.waitFor(`document.querySelector(".err")`);
+    assert.match(await page.eval(`document.querySelector(".err").textContent`), /doesn't work/);
+  } finally {
+    await page.offline(false);
+    await page.close();
+  }
+});

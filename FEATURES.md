@@ -101,6 +101,10 @@ Shared in every game:
 | CSV formula-injection protection | ✅ |
 | **Exports and deletes are HQ only** (CSV, clear results, delete class, funnel); teachers keep their own-class logins | ✅ v17 |
 | **No default account**: first account is HQ via `add-sudo`; server refuses to start online if HQ 2FA is off, there's no HQ account, or a default password is left | ✅ v17 |
+| **HQ two-factor can't be taken over online**: an HQ account without 2FA blocks start-up too; `/api/2fa/setup`/`enable` refuse sudo accounts once hosted; two-factor is set up locally with `setup-2fa` | ✅ v18 |
+| **No seeded demo class codes**; `remove-demo-codes` clears old ones; existing is a start-up problem | ✅ v18 |
+| **Shared-tunnel lockouts fixed**: missing `MM_TRUST_PROXY=1` is a start-up problem, and `MM_TRUST_PROXY=1` now refuses a non-loopback `--host` | ✅ v18 |
+| **Guessable staff usernames flagged** (`admin`, `teacher`, same as role, ...); `rename-user` fixes them | ✅ v18 |
 | Hosting guide (Cloudflare Tunnel), POPIA steps, incident plan, parent consent template | ✅ `SECURITY.md`, `docs/` |
 | All scripts in files; browser runs only Choko's own scripts (strict CSP) | ✅ v16 |
 | Release build: minified, copyright-stamped code (`tools/build_release.py`), LICENSE, robots.txt blocking AI crawlers | ✅ v16 |
@@ -130,6 +134,7 @@ Shared in every game:
 - A 2027 term calendar once DBE publishes Terms 2–4
 
 ## Change log
+- **v18 (14 Dec 2026):** hardening for running behind a public Cloudflare Tunnel, found by an outside check: HQ two-factor can no longer be registered online (only locally, with the new `setup-2fa` command), closing a takeover window for an HQ account that hadn't set it up yet; the three demo class codes (FIN47, FIN89, FIN1012) are no longer seeded on a new database (`remove-demo-codes` clears an old one), and offline joining on the welcome page now only works for a code this device checked online before, not a fixed hard-coded list; `MM_SECURE_COOKIES=1` without `MM_TRUST_PROXY=1` is now a start-up problem (a shared tunnel IP was locking out everyone on one person's mistakes), and `MM_TRUST_PROXY=1` refuses a non-loopback `--host`; easy-to-guess staff usernames (`admin`, `teacher`, ...) are flagged, with a new `rename-user` command to fix them.
 - **v17 (14 Dec 2026):** grade and age on the welcome page, visible to teachers and HQ; hardening before hosting: no default account, exports and deletes HQ only, teachers no longer delete classes (HQ does), start-up refuses unsafe online settings. Backend stays Python + SQLite; PocketBase is a later migration.
 - **v16 (26 Nov 2026):** learner PINs (fixes playing as someone else), JSE Climb research desk by difficulty, The Year joins the main sign-in and language, all scripts moved into files with a strict CSP, release build + LICENSE + robots.txt for copy protection.
 - **v15 (26 Nov 2026):** security: two-factor login, password rules, per-user lockouts, hashed sessions, security headers, security log, learner data deletion, encrypted backups, clean-up, SECURITY.md hosting/POPIA/incident guide, parent consent template.

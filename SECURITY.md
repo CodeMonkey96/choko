@@ -12,12 +12,12 @@ Choko holds learners' first names, class codes, game results and notebook notes.
 |---|---|
 | Passwords | PBKDF2-SHA256, 310,000 rounds, unique salt; new passwords need 10+ characters and can't be common ones or contain the username |
 | Brute force | 5 failed sign-ins per IP per 5 min, and 10 per username per 15 min (whatever the IP); all failures logged |
-| Two-factor (2FA) | 6-digit authenticator-app codes (Google/Microsoft Authenticator). **Required for HQ accounts**; facilitators can turn it on from the Facilitator page. Codes can't be reused |
+| Two-factor (2FA) | 6-digit authenticator-app codes (Google/Microsoft Authenticator). **Required for HQ accounts**, set up locally with `python3 server.py setup-2fa <name>` — once hosted online (`MM_SECURE_COOKIES=1`), HQ can no longer register two-factor through the browser, so whoever guesses a password first can't register their own phone and become HQ. Facilitators can still turn it on from the Facilitator page. Codes can't be reused |
 | Sessions | Random 256-bit tokens, stored only as SHA-256 hashes (a stolen database can't be used to log in); cookies are HttpOnly + SameSite=Strict (+ Secure on HTTPS); facilitators 8 h, HQ 4 h; password reset or "switch off" logs the person out everywhere |
 | Browser protections | Content-Security-Policy (scripts and connections only from Choko itself), no framing (clickjacking), no MIME sniffing, Permissions-Policy (no camera/mic/location), HSTS on HTTPS, no folder listings, no hidden files |
 | Requests | Cross-site writes blocked (Origin check), 32 KB request limit, strict input checks, SQL always parameterised, output always escaped |
 | Exports and deletes | HQ (sudo, with 2FA) only: CSV downloads, clearing results, deleting classes or learners. Teachers see only their own classes and can't export or delete. CSV files are protected against spreadsheet formula injection |
-| No default account | A new database has no accounts until you run `add-sudo`. With `MM_SECURE_COOKIES=1` the server won't start if HQ 2FA is off, there's no HQ account, or any account still has the old default password |
+| No default account, no default codes | A new database has no accounts until you run `add-sudo`, and no class codes until you make one. With `MM_SECURE_COOKIES=1` the server won't start if: HQ 2FA is off, there's no HQ account, or an HQ account hasn't set up 2FA yet; any account still has the old default password; the old demo class codes still exist (`remove-demo-codes`); `MM_TRUST_PROXY=1` isn't set behind a tunnel (one visitor's lockout would otherwise lock out everyone); or a staff username is easy to guess, like `admin` (`rename-user`) |
 | Security log | Every sign-in, failed sign-in, 2FA event, password reset, account change, class move, export, deletion and backup, shown in HQ → 🛡️ Security and `python3 server.py audit` |
 | Learner privacy | Only a first name, class code, grade and age in years (no date of birth); the learner's profile ID is a long random secret; notebook notes are never translated or shared |
 | Files | Database and backups readable only by the account running Choko |
@@ -27,8 +27,11 @@ Choko holds learners' first names, class codes, game results and notebook notes.
 ## 2. Before going live (checklist)
 
 - [ ] Old `admin` teacher account from the prototype: give it a strong password (`python3 server.py set-password admin`) or delete it (`python3 server.py delete-user admin`)
-- [ ] Create your own HQ account: `python3 server.py add-sudo yourname`, sign in at `/hq.html` and set up two-factor
-- [ ] Host behind HTTPS (section 3) and set `MM_SECURE_COOKIES=1` and `MM_TRUST_PROXY=1`
+- [ ] Create your own HQ account: `python3 server.py add-sudo yourname`
+- [ ] Set up its two-factor **on this machine**, never over the public tunnel: `python3 server.py setup-2fa yourname`, then sign in at `/hq.html`
+- [ ] Rename any easy-to-guess staff username (`admin`, `teacher`, `test`...): `python3 server.py rename-user <old> <new>`
+- [ ] Remove the old demo class codes if this database ever had them: `python3 server.py remove-demo-codes`
+- [ ] Host behind HTTPS (section 3) and start with `MM_SECURE_COOKIES=1 MM_TRUST_PROXY=1 python3 server.py --host 127.0.0.1`
 - [ ] Set `MM_BACKUP_PASSWORD`, store it in a password manager, and schedule backups (section 4)
 - [ ] Parent/guardian consent process agreed with each school (section 6)
 - [ ] Ask facilitators to turn on two-factor (Facilitator page → bottom → 🔐)
@@ -62,11 +65,10 @@ ingress:
   - service: http_status:404
 ```
 
-Start Choko listening on this machine only, then the tunnel:
+Start Choko listening on this machine only, then the tunnel. `MM_TRUST_PROXY=1` needs `--host 127.0.0.1` (or `::1`) — Choko refuses to start otherwise, since a public `--host` with `MM_TRUST_PROXY=1` would let an outside visitor fake their IP through the forwarded-IP header:
 
 ```bash
-export MM_SECURE_COOKIES=1 MM_TRUST_PROXY=1
-python3 server.py --host 127.0.0.1 --port 8000
+MM_SECURE_COOKIES=1 MM_TRUST_PROXY=1 python3 server.py --host 127.0.0.1 --port 8000
 cloudflared tunnel run choko                 # or: sudo cloudflared service install  (starts with the machine)
 ```
 

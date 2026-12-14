@@ -34,7 +34,9 @@ function setup2fa(){
     <p class="muted">HQ can see every learner's data, so it needs a second lock: a 6-digit code from an app on your phone, as well as your password.</p>
     ${!TFA?`<ol class="muted" style="line-height:1.6"><li>Install <b>Google Authenticator</b> or <b>Microsoft Authenticator</b> on your phone.</li><li>Press the button below to get your setup key.</li></ol>
       <button class="primary" id="tfa-start" style="width:100%">Get my setup key</button>`
-    :`<ol class="muted" style="line-height:1.6"><li>In the app, tap <b>+</b> → <b>Enter a setup key</b>.</li><li>Account name: <b>Choko</b>. Key:</li></ol>
+    :`<ol class="muted" style="line-height:1.6"><li>In the app, tap <b>+</b> → <b>Scan a QR code</b> and scan this:</li></ol>
+      ${(function(){ try{ return window.ChokoQR?`<div style="display:flex;justify-content:center;padding:6px 0;background:#fff;border-radius:10px">${window.ChokoQR.toSVG(TFA.uri,{moduleSize:6})}</div>`:""; }catch(e){ return ""; } })()}
+      <p class="muted" style="font-size:.85rem">Can't scan? Tap <b>Enter a setup key</b> instead. Account name: <b>Choko</b>. Key:</p>
       <div style="font-family:ui-monospace,monospace;font-size:1.15rem;background:#0B1222;border:1px solid var(--line);border-radius:10px;padding:12px;letter-spacing:.06em;word-break:break-all;user-select:all">${esc(TFA.secret)}</div>
       <p class="muted" style="font-size:.8rem">Type of key: <b>Time based</b>. Keep this key private; don't screenshot it into a shared album.</p>
       <ol start="3" class="muted"><li>Type the 6-digit code the app shows:</li></ol>
