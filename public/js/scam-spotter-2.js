@@ -102,7 +102,7 @@ function clearRuns(){try{localStorage.removeItem(KEY);}catch(e){}}
 
 function phone(m, bodyHTML){
   return `<div class="phone"><div class="screen">
-    <div class="bar-top"><div class="avatar" style="background:${m.av}">${esc(m.from.replace(/[^A-Za-z0-9+]/g,'').charAt(0)||'?')}</div>
+    <div class="bar-top"><div class="avatar" data-sv="background:${m.av}">${esc(m.from.replace(/[^A-Za-z0-9+]/g,'').charAt(0)||'?')}</div>
       <div class="who"><b>${esc(m.from)}</b><span>${esc(m.sub)}</span></div><span class="chan">${m.ch}</span></div>
     <div class="msgs"><div class="bubble">${bodyHTML}<span class="time">${m.ch==='Phone call'?'Call · 0:42':'14:3'+(S.mi%10)}</span></div></div>
   </div></div>`;
@@ -110,7 +110,7 @@ function phone(m, bodyHTML){
 function hud(){
   return `<div class="hud"><div><div class="v">${S.correct}/${S.mi+(S.answer!==null?1:0)}</div><div class="l">Correct</div></div>
     <div><div class="v">🔥 ${S.streak}</div><div class="l">Streak</div></div>
-    <div><div class="v" style="color:${S.lost?'var(--bad)':'var(--good)'}">${R(S.lost)}</div><div class="l">Lost to scams</div></div>${S.fl?`<div><div class="v">${R(S.cash)}</div><div class="l">Pocket money</div></div>`:''}</div>`;
+    <div><div class="v" data-sv="color:${S.lost?'var(--bad)':'var(--good)'}">${R(S.lost)}</div><div class="l">Lost to scams</div></div>${S.fl?`<div><div class="v">${R(S.cash)}</div><div class="l">Pocket money</div></div>`:''}</div>`;
 }
 
 const V={
@@ -120,7 +120,7 @@ home(){return `<section class="card hero fade"><div class="blob"></div><div clas
   <p>Messages are coming in. Some are real, some are scams trying to steal your money. Can you tell which is which before your cash disappears?</p></section>
   <section class="card fade"><h3>What's your name?</h3>
   <input type="text" id="nm" placeholder="e.g. Sipho" aria-label="What's your name?" maxlength="24" value="${esc(S.name)}">
-  <p class="muted small" style="margin-top:10px"><b>Round 1:</b> Legit or scam? ${(DIFFS[window.FinLitProfile?FinLitProfile.diff('scam-spotter'):'easy']||DIFFS.easy).msgs} messages${(window.FinLitProfile&&FinLitProfile.diff('scam-spotter')==='hard')?', 15 seconds each':''}.<br><b>Round 2:</b> Tap the red flags.<br>Plus a quick quiz before and after.</p>
+  <p class="muted small" data-is="s35"><b>Round 1:</b> Legit or scam? ${(DIFFS[window.FinLitProfile?FinLitProfile.diff('scam-spotter'):'easy']||DIFFS.easy).msgs} messages${(window.FinLitProfile&&FinLitProfile.diff('scam-spotter')==='hard')?', 15 seconds each':''}.<br><b>Round 2:</b> Tap the red flags.<br>Plus a quick quiz before and after.</p>
   <button class="btn primary block" id="start">Let's go →</button></section>`;},
 quiz(){
   const which=S.screen==='prequiz'?'pre':'post';
@@ -131,7 +131,7 @@ round1(){
   let bottom;
   if(S.answer===null){
     bottom=`${DC().timer?`<div class="sstimer"><i id="tbar"></i><span id="tleft">${DC().timer}s</span></div>`:''}
-      ${DC().clue?'<p class="muted small" style="margin:0 0 8px">💡 Check: who sent it? Is there a strange link? Are they rushing you, or asking for money, a PIN or an OTP?</p>':''}
+      ${DC().clue?'<p class="muted small" data-is="s130">💡 Check: who sent it? Is there a strange link? Are they rushing you, or asking for money, a PIN or an OTP?</p>':''}
       <div class="row"><button class="btn legit" data-a="0">✅ Legit</button><button class="btn scam" data-a="1">🚩 Scam</button></div>`;
   } else {
     const right=S.answer===m.scam;
@@ -144,7 +144,7 @@ round1(){
       <button class="btn teal block" id="next">${S.mi<S.deck.length-1?'Next message →':'On to round 2 →'}</button>`;
   }
   return `<section class="fade">${hud()}<span class="tag">Round 1 · Message ${S.mi+1} of ${S.deck.length}</span>
-    <div class="progress"><i style="width:${S.mi/S.deck.length*100}%"></i></div>
+    <div class="progress"><i data-sv="width:${S.mi/S.deck.length*100}%"></i></div>
     <h2>Legit or scam?</h2>${phone(m,m.body)}</section><section class="card fade" id="ans">${bottom}</section>`;},
 intro2(){return `<section class="card hero fade"><div class="blob"></div><span class="pill">Round 2</span><h1>Find the red flags</h1>
   <p>All three of these are scams. Tap every part of the message that gives it away, then press <b>Check</b>. Careful: tapping innocent parts costs points.</p></section>
@@ -164,12 +164,12 @@ round2(){
   } else {
     const hit=m.segs.filter((s,i)=>s[1]&&S.taps.has(i)).length, wrong=[...S.taps].filter(i=>!m.segs[i][1]).length;
     bottom=`<div class="verdict ${hit===nFlags&&!wrong?'ok':'no'}">You found ${hit} of ${nFlags} red flags${wrong?` and tapped ${wrong} innocent ${wrong>1?'parts':'part'}`:''}.</div>
-      <div class="legend"><span><i style="background:#D5F2E1;box-shadow:0 0 0 2px var(--good)"></i>Found</span><span><i style="background:#FFF1C9;box-shadow:0 0 0 2px var(--sun)"></i>Missed</span><span><i style="background:#FDECEC"></i>Not a red flag</span></div>
+      <div class="legend"><span><i data-is="s131"></i>Found</span><span><i data-is="s132"></i>Missed</span><span><i data-is="s133"></i>Not a red flag</span></div>
       <ul class="flags">${m.segs.filter(s=>s[1]).map(s=>`<li><b>"${esc(s[0].trim())}"</b>: ${s[2]}</li>`).join('')}</ul>
       <button class="btn teal block" id="next2">${S.fi<S.find.length-1?'Next message →':'See results →'}</button>`;
   }
   return `<section class="fade"><span class="tag">Round 2 · ${S.fi+1} of ${S.find.length}</span>
-    <div class="progress"><i style="width:${S.fi/S.find.length*100}%"></i></div><h2>Tap the red flags</h2>
+    <div class="progress"><i data-sv="width:${S.fi/S.find.length*100}%"></i></div><h2>Tap the red flags</h2>
     ${phone(m,body)}</section><section class="card fade">${bottom}</section>`;},
 results(){
   const acc=Math.round(S.correct/S.deck.length*100), flagPct=Math.round(S.found/Math.max(1,S.totalFlags)*100);
@@ -184,8 +184,8 @@ results(){
     {i:'🎯',t:'Precise',d:'No innocent taps in round 2',on:S.wrongTaps===0}
   ];
   return `<section class="card hero fade"><div class="blob"></div><div class="blob2"></div><span class="pill">Results</span>
-    <h1>${level}</h1><div class="big">${shield}<span style="font-size:1.2rem"> / 100 Scam Shield</span></div>
-    <p style="margin-top:10px">${S.name?esc(S.name)+', you':'You'} kept <b>${R(S.saved)}</b> safe and lost <b>${R(S.lost)}</b> to scams.</p></section>
+    <h1>${level}</h1><div class="big">${shield}<span data-is="s45"> / 100 Scam Shield</span></div>
+    <p data-is="s35">${S.name?esc(S.name)+', you':'You'} kept <b>${R(S.saved)}</b> safe and lost <b>${R(S.lost)}</b> to scams.</p></section>
   <section class="card fade"><div class="kpis">
     <div class="kpi"><div class="v">${S.correct}/${S.deck.length}</div><div class="l">Messages judged right</div></div>
     <div class="kpi"><div class="v">${S.missed}</div><div class="l">Scams that got you</div></div>
@@ -197,13 +197,13 @@ results(){
     <li>Slow down. Scammers rush you on purpose.</li>
     <li>Check through official channels: the app, or the number on your card.</li>
     <li>If you have to pay to get paid, it's a scam.</li></ul>
-    <button class="btn primary block" id="toPost" style="margin-top:8px">Final quiz →</button></section>`;},
+    <button class="btn primary block" id="toPost" data-is="s41">Final quiz →</button></section>`;},
 summary(){
   const pre=scoreOf(S.pre), post=scoreOf(S.post);
   return `<section class="card fade"><span class="tag">Your learning</span>
   <h2>${post>pre?`You improved by ${post-pre} ${post-pre===1?'answer':'answers'}! 🚀`:post===QUIZ.length?'Perfect score! 🏆':'Nice work!'}</h2>
-  <div class="cmp"><span>Before</span><div class="bar"><i style="width:${pre/QUIZ.length*100}%;background:var(--muted)"></i></div><b>${pre}/${QUIZ.length}</b></div>
-  <div class="cmp"><span>After</span><div class="bar"><i style="width:${post/QUIZ.length*100}%;background:var(--violet)"></i></div><b>${post}/${QUIZ.length}</b></div></section>
+  <div class="cmp"><span>Before</span><div class="bar"><i data-sv="width:${pre/QUIZ.length*100}%;background:var(--muted)"></i></div><b>${pre}/${QUIZ.length}</b></div>
+  <div class="cmp"><span>After</span><div class="bar"><i data-sv="width:${post/QUIZ.length*100}%;background:var(--violet)"></i></div><b>${post}/${QUIZ.length}</b></div></section>
   <section class="card fade"><h3>The answers</h3>${QUIZ.map((q,i)=>`<p><b>${i+1}. ${q.q}</b><br>${S.post[i]===q.a?'✅':'❌'} ${q.o[q.a]}</p>`).join('')}</section>
   <div class="row"><button class="btn primary" id="again">Play again</button><button class="btn ghost" id="toDash">Facilitator view</button></div>`;}
 };

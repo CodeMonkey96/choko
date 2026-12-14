@@ -120,14 +120,14 @@ const css=`
 @media (prefers-reduced-motion:reduce){.fln-menu,.fln-shade{transition:none}}`;
 const T=(s,...v)=>window.FLT?FLT(s,...v):s;
 function init(){
-  const st=document.createElement("style"); st.textContent=css+THEME_CSS; document.head.appendChild(st);
+  (window.ChokoCSS?ChokoCSS.add:(i,c)=>{const s=document.createElement("style");s.textContent=c;document.head.appendChild(s);})("fln-css",css+THEME_CSS);
   const here=(location.pathname.split("/").pop()||"index.html");
   const btn=document.createElement("button"); btn.className="fln-btn"; btn.setAttribute("aria-label","Menu"); btn.setAttribute("aria-expanded","false"); btn.textContent="☰";
   const shade=document.createElement("div"); shade.className="fln-shade";
   const menu=document.createElement("nav"); menu.className="fln-menu"; menu.setAttribute("aria-label","Choko games");
   let prof=null; try{ prof=JSON.parse(localStorage.getItem("finlit_profile")||"null"); }catch(e){}
-  menu.innerHTML=`<h3>Choko</h3>${prof?`<div class="fln-lbl">${T("Playing as")}</div><p style="margin:2px 6px 8px;font-weight:800;color:#14213D">${String(prof.name).replace(/[<>&]/g,"")} · ${prof.code}</p><a href="me.html" class="${here==="me.html"?"on":""}"><span>🏆</span>${T("My profile & badges")}</a><div class="sep"></div>`:""}`
-    +(window.FLI18N?`<div class="fln-lbl">🌍 ${T("Language")}</div><div style="margin:0 6px 8px">${FLI18N.picker()}</div>`:"")
+  menu.innerHTML=`<h3>Choko</h3>${prof?`<div class="fln-lbl">${T("Playing as")}</div><p data-is="s36">${String(prof.name).replace(/[<>&]/g,"")} · ${prof.code}</p><a href="me.html" class="${here==="me.html"?"on":""}"><span>🏆</span>${T("My profile & badges")}</a><div class="sep"></div>`:""}`
+    +(window.FLI18N?`<div class="fln-lbl">🌍 ${T("Language")}</div><div data-is="s37">${FLI18N.picker()}</div>`:"")
     +LINKS.map(([h,i,t],k)=>`${k===LINKS.length-2?'<div class="sep"></div>':''}<a href="${h}" class="${h===here?"on":""}"><span>${i}</span>${T(t)}</a>`).join("");
   const toggle=open=>{ menu.classList.toggle("open",open); shade.classList.toggle("open",open); btn.textContent=open?"✕":"☰"; btn.setAttribute("aria-expanded",open); };
   btn.onclick=()=>toggle(!menu.classList.contains("open"));

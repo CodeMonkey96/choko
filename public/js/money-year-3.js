@@ -662,8 +662,8 @@ function starsHTML(n){return `<span class="stars">${[0,1,2].map(i=>`<span class=
 function lvlCard(extra){
   const li=levelIdx(P.xp), L=LEVELS[li], N=LEVELS[li+1];
   const prog=N?((P.xp-L.xp)/(N.xp-L.xp)*100):100;
-  return `<div class="lvl"><div class="badge-lvl">${li+1}</div><div style="flex:1"><b>${L.n}</b> <span class="muted small">· ${P.xp} XP${extra||''}</span>
-    <div class="xpbar"><i style="width:${prog}%"></i></div>
+  return `<div class="lvl"><div class="badge-lvl">${li+1}</div><div data-is="s40"><b>${L.n}</b> <span class="muted small">· ${P.xp} XP${extra||''}</span>
+    <div class="xpbar"><i data-sv="width:${prog}%"></i></div>
     <div class="small muted">${N?`${N.xp-P.xp} XP to <b>${N.n}</b>: unlocks ${N.unlock}`:'Max level reached!'}</div></div></div>`;
 }
 function jarsHTML(){
@@ -672,11 +672,11 @@ function jarsHTML(){
   const inv=S.inv.fund+S.inv.coin+S.inv.fd;
   const debt=S.owedFriend+S.owedShark+S.recurring.filter(r=>r.kind==='debt').reduce((a,r)=>a+r.amt*r.left,0);
   const toGo=next?next.amt-S.jars.savings:0;
-  return `<div class="jars">${[['transport','🚌','Travel','#3BA7FF'],['data','📶','Data','#7B61FF'],['food','🍔','Food','#FF6B4A'],['savings','🎯','Savings','#13A35B'],['fun','🎉','Fun','#FFC93C']].map(j=>`<div class="jar"><div class="fill" style="background:${j[3]};height:${clamp(S.jars[j[0]]/max*100,0,100)}%"></div><div class="ic">${j[1]}</div><div class="nm">${T(j[2])}</div><div class="amt">${R(S.jars[j[0]])}</div></div>`).join('')}</div>
+  return `<div class="jars">${[['transport','🚌','Travel','#3BA7FF'],['data','📶','Data','#7B61FF'],['food','🍔','Food','#FF6B4A'],['savings','🎯','Savings','#13A35B'],['fun','🎉','Fun','#FFC93C']].map(j=>`<div class="jar"><div class="fill" data-sv="background:${j[3]};height:${clamp(S.jars[j[0]]/max*100,0,100)}%"></div><div class="ic">${j[1]}</div><div class="nm">${T(j[2])}</div><div class="amt">${R(S.jars[j[0]])}</div></div>`).join('')}</div>
   <div class="stats">
-    <div class="stat"><div class="l">${next?next.ic+' '+next.name:'🏁 Goals'}</div><div class="v">${next?`${R(Math.max(0,Math.min(S.jars.savings,next.amt)))}/${R(next.amt)}`:'Done'}</div>${next?`<div class="bar"><i style="width:${clamp(S.jars.savings/next.amt*100,0,100)}%;background:var(--good)"></i></div><div class="small muted">${toGo>0&&toGo<=next.amt*0.25?`<b style="color:var(--coral)">Only ${R(toGo)} to go!</b>`:`due end of ${MONTHS[next.due-1].slice(0,3)}`}</div>`:''}</div>
-    <div class="stat"><div class="l">📈 Invested</div><div class="v">${R(inv)}</div>${debt?`<div class="small" style="color:var(--bad);font-weight:800">Debt ${R(debt)}</div>`:''}</div>
-    <div class="stat"><div class="l">😊 ${T('Happiness')}</div><div class="v">${S.happy}</div><div class="bar"><i style="width:${S.happy}%;background:${S.happy>=50?'var(--sun)':'var(--coral)'}"></i></div></div>
+    <div class="stat"><div class="l">${next?next.ic+' '+next.name:'🏁 Goals'}</div><div class="v">${next?`${R(Math.max(0,Math.min(S.jars.savings,next.amt)))}/${R(next.amt)}`:'Done'}</div>${next?`<div class="bar"><i data-sv="width:${clamp(S.jars.savings/next.amt*100,0,100)}%;background:var(--good)"></i></div><div class="small muted">${toGo>0&&toGo<=next.amt*0.25?`<b data-is="s103">Only ${R(toGo)} to go!</b>`:`due end of ${MONTHS[next.due-1].slice(0,3)}`}</div>`:''}</div>
+    <div class="stat"><div class="l">📈 Invested</div><div class="v">${R(inv)}</div>${debt?`<div class="small" data-is="s104">Debt ${R(debt)}</div>`:''}</div>
+    <div class="stat"><div class="l">😊 ${T('Happiness')}</div><div class="v">${S.happy}</div><div class="bar"><i data-sv="width:${S.happy}%;background:${S.happy>=50?'var(--sun)':'var(--coral)'}"></i></div></div>
   </div>
   <div class="chips"><span class="chip">🤝 Rep ${S.rep}</span><span class="chip">🧠 Knowledge ${S.know}</span><span class="chip">⭐ ${S.stars.reduce((a,b)=>a+(b||0),0)} stars</span><span class="chip">⚡ +${S.xpMonth} XP this month</span>${shieldOn()?`<span class="chip">${S.jars.savings>=300?'🛡️ Shield active':'🛡️ Shield needs R300 saved'}</span>`:''}</div>`;
 }
@@ -703,29 +703,29 @@ home(){
   ${sv&&['month','monthEnd'].includes(sv.screen)?`<section class="card fade"><h3>Continue your year</h3><p class="muted">${esc(sv.name||'Player')} as ${CHARS[sv.charId].name} · ${MONTHS[sv.month-1]}, week ${sv.week}</p><button class="btn teal block" id="resume">Continue →</button></section>`:''}
   <section class="card fade"><h3>${sv?T('Or start a new year'):T("Who's playing?")}</h3>
     ${CP()?`<p class="muted">${(window.FLT?FLT:(x,...v)=>x.replace(/\{(\d)\}/g,(m,i)=>v[+i]))('Playing as {0} · class {1}',`<b>${esc(CP().name)}</b>`,esc(CP().code||''))}</p>`
-    :`<label class="small" for="nm" style="font-weight:800">${T('Your name or nickname')}</label>
-    <input type="text" id="nm" placeholder="e.g. Lerato" maxlength="24" value="${esc(S.name)}" style="margin:4px 0 10px">
-    <label class="small" for="cc" style="font-weight:800">Class code <span class="muted">(optional, from your teacher)</span></label>
-    <input type="text" id="cc" placeholder="e.g. GR10A" maxlength="12" value="${esc(S.classCode)}" style="margin:4px 0 12px;text-transform:uppercase">`}
-    <div class="row" style="margin:12px 0;align-items:center"><button class="btn ghost sm" id="lowdata" style="flex:none">${LOWDATA?'✅':'⬜'} 📉 ${T('Low-data mode')}</button><span class="small muted">Skips web fonts and animations to save data.</span></div>
+    :`<label class="small" for="nm" data-is="s105">${T('Your name or nickname')}</label>
+    <input type="text" id="nm" placeholder="e.g. Lerato" maxlength="24" value="${esc(S.name)}" data-is="s106">
+    <label class="small" for="cc" data-is="s105">Class code <span class="muted">(optional, from your teacher)</span></label>
+    <input type="text" id="cc" placeholder="e.g. GR10A" maxlength="12" value="${esc(S.classCode)}" data-is="s107">`}
+    <div class="row" data-is="s108"><button class="btn ghost sm" id="lowdata" data-is="s109">${LOWDATA?'✅':'⬜'} 📉 ${T('Low-data mode')}</button><span class="small muted">Skips web fonts and animations to save data.</span></div>
     <button class="btn primary block" id="toSetup">${T('Next →')}</button></section>`;
 },
 setup(){
   const li=levelIdx(P.xp);
-  return `<section class="card fade">${lvlCard()}<div class="row" style="margin-top:12px"><button class="btn ghost sm" id="toCollection">🃏 Collection (${P.cards.length+P.moments.length}/${Object.keys(SCAM_CARDS).length+Object.keys(MOMENTS).length})</button></div></section>
+  return `<section class="card fade">${lvlCard()}<div class="row" data-is="s6"><button class="btn ghost sm" id="toCollection">🃏 Collection (${P.cards.length+P.moments.length}/${Object.keys(SCAM_CARDS).length+Object.keys(MOMENTS).length})</button></div></section>
   <section class="card fade"><h2>${T('Choose your life')}</h2><div class="chars">
     ${Object.entries(CHARS).map(([id,c])=>{const lock=li<c.lvl;return `<button class="charc ${S.charId===id?'sel':''} ${lock?'locked':''}" data-char="${id}" ${lock?'disabled':''}>
       <div class="ic">${lock?'🔒':c.ic}</div><b>${c.name}, ${c.age}</b><div class="w">${c.where}</div>
       <div class="d">${lock?`Reach level ${c.lvl+1} (${LEVELS[c.lvl].n}) to unlock`:c.blurb}</div>
-      ${lock?'':`<div class="small muted" style="margin-top:6px">Goals: ${c.goals.map(g=>g.ic+' '+R(g.amt)).join(' · ')}</div>`}${P.chars.includes(id)?'<div class="small" style="color:var(--good);font-weight:800;margin-top:4px">✓ Year completed</div>':''}</button>`;}).join('')}
+      ${lock?'':`<div class="small muted" data-is="s44">Goals: ${c.goals.map(g=>g.ic+' '+R(g.amt)).join(' · ')}</div>`}${P.chars.includes(id)?'<div class="small" data-is="s110">✓ Year completed</div>':''}</button>`;}).join('')}
   </div></section>
   <section class="card fade"><h3>${T('Difficulty')}</h3><div class="seg3">
     ${Object.entries(MODES).map(([id,m])=>{const fm=FM(), lock=fm?id!==fm:li<m.lvl;return `<button class="${S.mode===id?'sel':''}" data-mode="${id}" ${lock?'disabled':''}>${lock?'🔒':m.ic} ${m.n}<small>${fm?(id===fm?'Set by your facilitator':'Locked by your facilitator'):lock?'Reach level 3':m.d} · XP ×${m.xp}</small></button>`;}).join('')}
   </div>
-  <h3 style="margin-top:14px">Year code <span class="muted small">(optional, from your teacher)</span></h3>
-  <input type="text" id="yc" placeholder="e.g. GR10A-TERM1" aria-label="Year code" maxlength="20" value="${esc(S.yearCode||'')}" style="text-transform:uppercase">
-  <p class="muted small" style="margin-top:4px">Everyone with the same code gets the same year: same income swings and the same surprises.</p>
-  <h3 style="margin-top:14px">Year type</h3>
+  <h3 data-is="s77">Year code <span class="muted small">(optional, from your teacher)</span></h3>
+  <input type="text" id="yc" placeholder="e.g. GR10A-TERM1" aria-label="Year code" maxlength="20" value="${esc(S.yearCode||'')}" data-is="s111">
+  <p class="muted small" data-is="s33">Everyone with the same code gets the same year: same income swings and the same surprises.</p>
+  <h3 data-is="s77">Year type</h3>
   ${li>=4?`<div class="seg3">${[['random','🎲','Surprise me']].concat(Object.entries(YEARS).map(([k,y])=>[k,y.ic,y.n])).map(y=>`<button class="${S.yearType===y[0]?'sel':''}" data-year="${y[0]}">${y[1]} ${y[2]}</button>`).join('')}</div>`
     :'<p class="muted small">🎲 Random every year: normal, boom, tough economy or load-shedding. Reach level 5 to choose.</p>'}
   </section>
@@ -747,17 +747,17 @@ quiz(){
 month(){
   const m=S.month, Mo=S.m, C=CH();
   if(S.step==='news'){
-    return `<section class="card hero ${m===12||m===6?'night':''} fade"><div class="blob"></div><span class="pill">${C.ic} ${C.name} · Month ${m} of 12 · ${MODES[S.mode].ic} ${MODES[S.mode].n}</span><h1>${MONTHS[m-1]}</h1>${monthBar()}<p class="small" style="margin:0">${YEARS[S.yearType].ic} ${YEARS[S.yearType].n}</p></section>
+    return `<section class="card hero ${m===12||m===6?'night':''} fade"><div class="blob"></div><span class="pill">${C.ic} ${C.name} · Month ${m} of 12 · ${MODES[S.mode].ic} ${MODES[S.mode].n}</span><h1>${MONTHS[m-1]}</h1>${monthBar()}<p class="small" data-is="s100">${YEARS[S.yearType].ic} ${YEARS[S.yearType].n}</p></section>
     ${notesHTML()}
     <section class="card fade"><h3>💰 ${T('Money in')}</h3><ul class="news">${Mo.news.map(n=>`<li><span>${n[0]}</span><span class="pos">+${R(n[1])}</span></li>`).join('')}</ul>
-      ${Mo.out.length?`<h3 style="margin-top:14px">📤 ${T('Already committed')}</h3><ul class="news">${Mo.out.map(n=>`<li><span>${n[0]}</span><span class="neg">${R(n[1])}</span></li>`).join('')}</ul>`:''}
+      ${Mo.out.length?`<h3 data-is="s77">📤 ${T('Already committed')}</h3><ul class="news">${Mo.out.map(n=>`<li><span>${n[0]}</span><span class="neg">${R(n[1])}</span></li>`).join('')}</ul>`:''}
       <div class="total ${Mo.pool>=0?'ok':'no'}"><span>New money to plan this month</span><span>${R(Mo.pool)}</span></div>
-      ${Mo.priceNews.length?`<h3 style="margin-top:14px">📰 ${T('News')}</h3>${Mo.priceNews.map(p=>`<div class="note">${p}</div>`).join('')}`:''}
-      ${S.recurring.some(r=>r.kind==='sub')?`<h3 style="margin-top:14px">🍿 Subscriptions</h3>${S.recurring.filter(r=>r.kind==='sub').map(r=>`<div class="row" style="align-items:center;justify-content:space-between;margin:6px 0"><span><b>${r.name}</b> · ${R(r.amt)} a month</span><button class="btn ghost sm" data-cancel="${r.id}" style="flex:none">Cancel it</button></div>`).join('')}`:''}
+      ${Mo.priceNews.length?`<h3 data-is="s77">📰 ${T('News')}</h3>${Mo.priceNews.map(p=>`<div class="note">${p}</div>`).join('')}`:''}
+      ${S.recurring.some(r=>r.kind==='sub')?`<h3 data-is="s77">🍿 Subscriptions</h3>${S.recurring.filter(r=>r.kind==='sub').map(r=>`<div class="row" data-is="s112"><span><b>${r.name}</b> · ${R(r.amt)} a month</span><button class="btn ghost sm" data-cancel="${r.id}" data-is="s109">Cancel it</button></div>`).join('')}`:''}
     </section>
-    <section class="card fade"><div class="challenge"><span class="tag">Monthly challenge · +15 XP</span><h3 style="margin-top:6px">${chal().t}</h3>
+    <section class="card fade"><div class="challenge"><span class="tag">Monthly challenge · +15 XP</span><h3 data-is="s44">${chal().t}</h3>
       <p class="small muted">Complete it and Gogo sends a R75 bonus next month.</p>
-      ${Mo.accepted?'<b style="color:var(--violet)">✓ Challenge accepted</b>':Mo.declined?'<span class="muted">Skipped</span>':`<div class="row"><button class="btn teal sm" id="accept">${T('Accept challenge')}</button><button class="btn ghost sm" id="decline">${T('Skip')}</button></div>`}</div></section>
+      ${Mo.accepted?'<b data-is="s113">✓ Challenge accepted</b>':Mo.declined?'<span class="muted">Skipped</span>':`<div class="row"><button class="btn teal sm" id="accept">${T('Accept challenge')}</button><button class="btn ghost sm" id="decline">${T('Skip')}</button></div>`}</div></section>
     <button class="btn primary block" id="toAlloc" ${Mo.accepted||Mo.declined?'':'disabled'}>${T('Plan my budget →')}</button>`;
   }
   if(S.step==='alloc'){
@@ -771,8 +771,8 @@ month(){
         <input type="range" min="${j[0]==='savings'?S.allocMinSav:0}" max="${S.allocTotal}" step="10" value="${S.alloc[j[0]]}" data-r="${j[0]}"></div>
         <div class="stepper"><button data-m="${j[0]}">−</button><span>${R(S.alloc[j[0]])}</span><button data-p="${j[0]}">+</button></div></div>`).join('')}
       <div class="total ${left===0?'ok':'no'}" id="totbox"><span>${left===0?'✓ Every rand has a job':left>0?'Still to allocate':'Over budget by'}</span><span>${left===0?R(S.allocTotal):R(Math.abs(left))}</span></div>
-      <div class="row" style="margin-top:10px"><button class="btn ghost sm" id="autoFill">Fill the essentials for me</button></div>
-      <button class="btn primary block" id="go" style="margin-top:12px" ${left!==0?'disabled':''}>${T('Start week 1 →')}</button></section>`;
+      <div class="row" data-is="s35"><button class="btn ghost sm" id="autoFill">Fill the essentials for me</button></div>
+      <button class="btn primary block" id="go" data-is="s6" ${left!==0?'disabled':''}>${T('Start week 1 →')}</button></section>`;
   }
   let body='';
   if(S.step==='costs'){
@@ -782,22 +782,22 @@ month(){
   } else if(S.step==='event'&&S.ev){
     const e=E[S.ev];
     const cls=/Scam|shark/i.test(e.tag)?'red':/Invest|Saving|Earn|Hustle|Income|Business|Reward|Opportunity/.test(e.tag)?'green':e.tag==='Consequence'?'sun':'';
-    const head=`<div class="row" style="align-items:center;gap:14px;flex-wrap:nowrap"><div class="event-ic">${e.ic}</div><div><span class="tag ${cls}">${MONTHS[m-1].slice(0,3)} · Week ${S.week} · ${e.tag}</span><h2 style="margin-top:6px">${e.title}</h2></div></div>`;
+    const head=`<div class="row" data-is="s114"><div class="event-ic">${e.ic}</div><div><span class="tag ${cls}">${MONTHS[m-1].slice(0,3)} · Week ${S.week} · ${e.tag}</span><h2 data-is="s44">${e.title}</h2></div></div>`;
     body=S.outcome===null
-      ? `${head}<p>${evText(e)}</p>${CAN_SPEAK?`<p style="margin:-4px 0 8px"><button class="btn ghost sm" id="speak">🔊 ${T('Read aloud')}</button></p>`:''}${e.timed?`<div class="small" style="font-weight:800;color:var(--coral)">⏱️ ${T('Decide fast:')} <span id="tsec">${M().timer}s</span></div><div class="timer"><i id="tbar" style="width:100%"></i></div>`:''}${choiceOrder(e).map(i=>{const c=e.ch[i];return `<button class="choice" data-c="${i}"${c.smart?' data-smart="1"':''}>${c.t}${c.s?`<span class="sub">${c.s}</span>`:''}</button>`;}).join('')}`
+      ? `${head}<p>${evText(e)}</p>${CAN_SPEAK?`<p data-is="s115"><button class="btn ghost sm" id="speak">🔊 ${T('Read aloud')}</button></p>`:''}${e.timed?`<div class="small" data-is="s116">⏱️ ${T('Decide fast:')} <span id="tsec">${M().timer}s</span></div><div class="timer"><i id="tbar" data-is="s64"></i></div>`:''}${choiceOrder(e).map(i=>{const c=e.ch[i];return `<button class="choice" data-c="${i}"${c.smart?' data-smart="1"':''}>${c.t}${c.s?`<span class="sub">${c.s}</span>`:''}</button>`;}).join('')}`
       : `${head}<div class="outcome"><b>${T('What happened:')}</b> ${S.outcome}</div><div class="tip"><b>💡 ${T('Money tip:')}</b> ${e.tip}</div><button class="btn teal block" id="enext">${T('Continue →')}</button>`;
   }
   return `<section class="card fade">${monthBar()}${jarsHTML()}</section>${notesHTML()}<section class="card fade">${body}</section>
-  <p style="text-align:center"><button class="linkbtn" id="quit">${T('Save & exit')}</button></p>`;
+  <p data-is="s59"><button class="linkbtn" id="quit">${T('Save & exit')}</button></p>`;
 },
 monthEnd(){
   const m=S.month, rp=S.m.report, nw=netWorth(), prev=m>1&&S.history[m-2]?S.history[m-2].nw:null;
   return `<section class="card hero fade"><div class="blob"></div><span class="pill">Month ${m} report</span><h1>${MONTHS[m-1]} done!</h1>
-    <div style="font-size:2rem">${starsHTML(rp.nStars)}</div>
+    <div data-is="s117">${starsHTML(rp.nStars)}</div>
     <p>Net worth <b>${R(nw)}</b>${prev!==null?` (${nw>=prev?'▲':'▼'} ${R(Math.abs(nw-prev))})`:''} · Happiness ${S.happy} · <b>+${S.xpMonth} XP</b></p></section>
   ${notesHTML()}
   <section class="card fade"><h3>⭐ ${T('Stars this month')}</h3>${rp.st.map(s=>`<div class="note">${s.on?'⭐':'☆'} ${s.t}</div>`).join('')}
-    ${rp.nStars<3&&S.rewinds>0?`<div class="row" style="margin-top:12px;align-items:center"><button class="btn ghost sm" id="rewind" style="flex:none">⏪ Replay ${MONTHS[m-1]}</button><span class="small muted">${S.rewinds} rewind${S.rewinds>1?'s':''} left this year. Same surprises, second chance.</span></div>`:''}</section>
+    ${rp.nStars<3&&S.rewinds>0?`<div class="row" data-is="s118"><button class="btn ghost sm" id="rewind" data-is="s109">⏪ Replay ${MONTHS[m-1]}</button><span class="small muted">${S.rewinds} rewind${S.rewinds>1?'s':''} left this year. Same surprises, second chance.</span></div>`:''}</section>
   <section class="card fade">${jarsHTML()}</section>
   ${rp.goalNotes.length?`<section class="card fade"><h3>🎯 ${T('Goals')}</h3>${rp.goalNotes.map(n=>`<div class="note">${n}</div>`).join('')}</section>`:''}
   <section class="card fade"><h3>📊 ${T('This month')}</h3>
@@ -807,13 +807,13 @@ monthEnd(){
   ${S.inv.fundOn||S.inv.coinOn||S.inv.fd?`<section class="card fade"><h3>💼 ${T('Investment desk')}</h3>
     <p class="small muted">Move money between savings and investments, R50 at a time. Savings: <b>${R(S.jars.savings)}</b></p>
     ${S.inv.fundOn?`<div class="inv"><div class="h"><div><b>SunGrow Index Fund</b><div class="small muted">Many companies · goes up and down · grows over time</div></div><div class="v">${R(S.inv.fund)}</div></div>
-      <div class="row" style="margin-top:8px"><button class="btn teal sm" data-buy="fund">+ R50 from savings</button><button class="btn ghost sm" data-sell="fund">− R50 to savings</button></div></div>`:''}
+      <div class="row" data-is="s41"><button class="btn teal sm" data-buy="fund">+ R50 from savings</button><button class="btn ghost sm" data-sell="fund">− R50 to savings</button></div></div>`:''}
     ${S.inv.coinOn?`<div class="inv"><div class="h"><div><b>HypeCoin</b><div class="small muted">Very risky · can jump or crash</div></div><div class="v">${R(S.inv.coin)}</div></div>
-      <div class="row" style="margin-top:8px"><button class="btn teal sm" data-buy="coin">+ R50 from savings</button><button class="btn ghost sm" data-sell="coin">− R50 to savings</button></div></div>`:''}
+      <div class="row" data-is="s41"><button class="btn teal sm" data-buy="coin">+ R50 from savings</button><button class="btn ghost sm" data-sell="coin">− R50 to savings</button></div></div>`:''}
     ${S.inv.fd?`<div class="inv"><div class="h"><div><b>Fixed deposit (locked)</b><div class="small muted">Matures at the end of ${MONTHS[Math.min(11,S.inv.fdMature-1)]}</div></div><div class="v">${R(S.inv.fd)}</div></div></div>`:''}
   </section>`:''}
   <button class="btn primary block" id="nextMonth">${m<12?`Lock in ${MONTHS[m-1]} & go to ${MONTHS[m]} →`:'Lock in & see my year →'}</button>
-  <p style="text-align:center"><button class="linkbtn" id="quit">${T('Save & exit')}</button></p>`;
+  <p data-is="s59"><button class="linkbtn" id="quit">${T('Save & exit')}</button></p>`;
 },
 levelup(){ return ''; },
 results(){
@@ -821,13 +821,13 @@ results(){
   const ups=S.levelUps.splice(0);
   return `<section class="card hero night fade"><div class="blob"></div><div class="blob2"></div><span class="pill">${CH().ic} ${CH().name}'s year · ${MODES[S.mode].ic} ${MODES[S.mode].n} · ${YEARS[S.yearType].n}</span>
     <h1>${F.score>=75?'Money master 🏆':F.score>=50?'Solid year 👍':'Tough year, lessons learnt 💪'}</h1>
-    <div class="big">${F.score}<span style="font-size:1.2rem"> / 100 Year Score</span></div>
-    <p style="margin-top:10px">Net worth <b>${R(F.nw)}</b> · Happiness <b>${F.avgH}</b> · ⭐ <b>${F.stars}/36</b> · Badges <b>${F.got}/8</b>${P.best===F.score&&P.years>1?' · <b>New personal best!</b>':''}</p></section>
+    <div class="big">${F.score}<span data-is="s45"> / 100 Year Score</span></div>
+    <p data-is="s35">Net worth <b>${R(F.nw)}</b> · Happiness <b>${F.avgH}</b> · ⭐ <b>${F.stars}/36</b> · Badges <b>${F.got}/8</b>${P.best===F.score&&P.years>1?' · <b>New personal best!</b>':''}</p></section>
   ${ups.map(i=>`<div class="toast">⬆️ LEVEL UP! You're now level ${i+1}: <b>${LEVELS[i].n}</b>. Unlocked: ${LEVELS[i].unlock}</div>`).join('')}
   <section class="card fade">${lvlCard(` · +${S.xpYear} this year`)}</section>
   <section class="card fade"><h3>📖 ${T('Your story')}</h3><p class="story">${storyText()}</p></section>
   <section class="card fade"><h3>Your year in a chart</h3>${chartSVG()}
-    <div class="starrow" style="margin-top:10px">${MONTHS.map((mn,i)=>`<div>${mn.slice(0,1)}<br>${'★'.repeat(S.stars[i]||0)||'·'}</div>`).join('')}</div></section>
+    <div class="starrow" data-is="s35">${MONTHS.map((mn,i)=>`<div>${mn.slice(0,1)}<br>${'★'.repeat(S.stars[i]||0)||'·'}</div>`).join('')}</div></section>
   <section class="card fade"><div class="kpis">
     <div class="kpi"><div class="v">${R(S.history.reduce((a,h)=>a+h.income,0))}</div><div class="l">Total income</div></div>
     <div class="kpi"><div class="v">${R(S.inv.fund+S.inv.coin+S.inv.fd)}</div><div class="l">Invested at year-end</div></div>
@@ -841,8 +841,8 @@ summary(){
   const pre=S.pre.reduce((a,v,i)=>a+(v===QUIZ[i].a?1:0),0), post=S.post.reduce((a,v,i)=>a+(v===QUIZ[i].a?1:0),0);
   return `<section class="card fade"><span class="tag">Your learning</span>
   <h2>${post>pre?`You improved by ${post-pre} ${post-pre===1?'answer':'answers'}! 🚀`:post===QUIZ.length?'Perfect score! 🏆':'Nice work!'}</h2>
-  <div class="cmp"><span>Before</span><div class="bar"><i style="width:${pre/QUIZ.length*100}%;background:var(--muted)"></i></div><b>${pre}/${QUIZ.length}</b></div>
-  <div class="cmp"><span>After</span><div class="bar"><i style="width:${post/QUIZ.length*100}%;background:var(--teal)"></i></div><b>${post}/${QUIZ.length}</b></div></section>
+  <div class="cmp"><span>Before</span><div class="bar"><i data-sv="width:${pre/QUIZ.length*100}%;background:var(--muted)"></i></div><b>${pre}/${QUIZ.length}</b></div>
+  <div class="cmp"><span>After</span><div class="bar"><i data-sv="width:${post/QUIZ.length*100}%;background:var(--teal)"></i></div><b>${post}/${QUIZ.length}</b></div></section>
   <section class="card fade"><h3>The answers</h3>${QUIZ.map((q,i)=>`<p><b>${i+1}. ${q.q}</b><br>${S.post[i]===q.a?'✅':'❌'} ${q.o[q.a]}</p>`).join('')}</section>
   <div class="row">${S.classCode?'<button class="btn teal" id="toBoard">🏅 Class leaderboard</button>':''}<button class="btn primary" id="again">Play another year</button><button class="btn ghost" id="toCollection">🃏 Collection</button></div>`;
 },
@@ -880,7 +880,7 @@ function chartSVG(){
   const nwMax=Math.max(500,...h.map(x=>x.nw)), nwMin=Math.min(0,...h.map(x=>x.nw));
   const x=i=>pl+(W-pl-pr)*(h.length===1?0.5:i/(h.length-1)), y=v=>pt+(H-pt-pb)*(1-(v-nwMin)/(nwMax-nwMin||1)), yh=v=>pt+(H-pt-pb)*(1-v/100);
   const line=(f,k)=>h.map((p,i)=>`${i?'L':'M'}${x(i).toFixed(1)},${f(p[k]).toFixed(1)}`).join(' ');
-  return `<div class="legend"><span><i style="background:var(--teal)"></i>Net worth</span><span><i style="background:var(--sun)"></i>Happiness (right axis)</span></div>
+  return `<div class="legend"><span><i data-is="s119"></i>Net worth</span><span><i data-is="s120"></i>Happiness (right axis)</span></div>
   <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Net worth and happiness by month">
     ${[nwMin,(nwMin+nwMax)/2,nwMax].map(t=>`<line x1="${pl}" x2="${W-pr}" y1="${y(t)}" y2="${y(t)}" stroke="#EDE4D3"/><text x="${pl-6}" y="${y(t)+4}" text-anchor="end">${R(t)}</text>`).join('')}
     ${nwMin<0?`<line x1="${pl}" x2="${W-pr}" y1="${y(0)}" y2="${y(0)}" stroke="#B9B2A3" stroke-dasharray="4 4"/>`:''}

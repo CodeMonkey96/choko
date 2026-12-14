@@ -12,16 +12,16 @@ async function post(path, body){
 function codeDialog(submit){
   return new Promise((res,rej)=>{
     const ov=document.createElement("div");
-    ov.setAttribute("style","position:fixed;inset:0;background:rgba(10,15,30,.6);z-index:200;display:grid;place-items:center;padding:16px;font-family:Nunito,system-ui,sans-serif");
-    ov.innerHTML=`<div role="dialog" aria-modal="true" style="background:#fff;color:#14213D;border-radius:18px;max-width:360px;width:100%;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.3)">
-      <h2 style="margin:0 0 6px;font-size:1.2rem">🔐 Two-factor code</h2>
-      <p style="margin:0 0 12px;color:#5A6378">Open your authenticator app and type the 6-digit code for <b>Choko</b>.</p>
+    ov.style.cssText=("position:fixed;inset:0;background:rgba(10,15,30,.6);z-index:200;display:grid;place-items:center;padding:16px;font-family:Nunito,system-ui,sans-serif");
+    ov.innerHTML=`<div role="dialog" aria-modal="true" data-is="s8">
+      <h2 data-is="s9">🔐 Two-factor code</h2>
+      <p data-is="s10">Open your authenticator app and type the 6-digit code for <b>Choko</b>.</p>
       <input id="cl-code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123 456" aria-label="Two-factor authentication code"
-        style="width:100%;box-sizing:border-box;font:inherit;font-size:1.6rem;letter-spacing:.2em;text-align:center;padding:10px;border:2px solid #E4DCCB;border-radius:12px">
-      <p id="cl-err" style="color:#C62828;min-height:1.2em;margin:8px 0 0;font-size:.9rem"></p>
-      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
-        <button id="cl-x" style="font:inherit;font-weight:800;border:0;border-radius:12px;padding:10px 14px;background:#F3EEE3;cursor:pointer">Cancel</button>
-        <button id="cl-ok" style="font:inherit;font-weight:800;border:0;border-radius:12px;padding:10px 14px;background:#12A150;color:#fff;cursor:pointer">Sign in</button></div></div>`;
+        data-is="s11">
+      <p id="cl-err" data-is="s12"></p>
+      <div data-is="s13">
+        <button id="cl-x" data-is="s14">Cancel</button>
+        <button id="cl-ok" data-is="s15">Sign in</button></div></div>`;
     document.body.appendChild(ov);
     const inp=ov.querySelector("#cl-code"), errEl=ov.querySelector("#cl-err"); inp.focus();
     let busy=false;
@@ -36,21 +36,21 @@ function codeDialog(submit){
 /* Turn on two-factor for the signed-in account (facilitators can do this themselves). */
 window.ChokoSetup2FA=function(){
   const box=(html)=>{ const ov=document.createElement("div");
-    ov.setAttribute("style","position:fixed;inset:0;background:rgba(10,15,30,.6);z-index:200;display:grid;place-items:center;padding:16px;font-family:Nunito,system-ui,sans-serif");
-    ov.innerHTML=`<div role="dialog" aria-modal="true" style="background:#fff;color:#14213D;border-radius:18px;max-width:420px;width:100%;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.3)">${html}</div>`;
+    ov.style.cssText=("position:fixed;inset:0;background:rgba(10,15,30,.6);z-index:200;display:grid;place-items:center;padding:16px;font-family:Nunito,system-ui,sans-serif");
+    ov.innerHTML=`<div role="dialog" aria-modal="true" data-is="s16">${html}</div>`;
     document.body.appendChild(ov); return ov; };
   return new Promise(async res=>{
-    let key; try{ key=await post("/api/2fa/setup",{}); }catch(e){ const o=box(`<p>${e.message}</p><button id="x" style="font:inherit;font-weight:800;border:0;border-radius:12px;padding:10px 14px;background:#F3EEE3">OK</button>`); o.querySelector("#x").onclick=()=>{ o.remove(); res(false); }; return; }
+    let key; try{ key=await post("/api/2fa/setup",{}); }catch(e){ const o=box(`<p>${e.message}</p><button id="x" data-is="s17">OK</button>`); o.querySelector("#x").onclick=()=>{ o.remove(); res(false); }; return; }
     let qr=""; try{ qr=window.ChokoQR?window.ChokoQR.toSVG(key.uri,{moduleSize:6}):""; }catch(e){}
-    const o=box(`<h2 style="margin:0 0 6px">🔐 Turn on two-factor</h2>
-      <ol style="padding-left:18px;line-height:1.6;color:#5A6378"><li>Install Google Authenticator or Microsoft Authenticator.</li><li>Tap <b>+</b> → <b>Scan a QR code</b> and scan this:</li></ol>
-      ${qr?`<div style="display:flex;justify-content:center;padding:6px 0">${qr}</div>`:""}
-      <p style="color:#5A6378;font-size:.9rem">Can't scan? Tap <b>Enter a setup key</b> instead, name it <b>Choko</b>, time based, and type this key:</p>
-      <div style="font-family:ui-monospace,monospace;background:#F3EEE3;border-radius:10px;padding:10px;word-break:break-all;user-select:all">${key.secret}</div>
-      <p style="color:#5A6378">3. Type the 6-digit code the app shows:</p>
-      <input id="c" inputmode="numeric" maxlength="7" placeholder="123 456" aria-label="Two-factor authentication code" style="width:100%;box-sizing:border-box;font:inherit;font-size:1.4rem;text-align:center;letter-spacing:.2em;padding:8px;border:2px solid #E4DCCB;border-radius:12px">
-      <p id="e" style="color:#C62828;min-height:1.2em;font-size:.9rem"></p>
-      <div style="display:flex;gap:8px;justify-content:flex-end"><button id="x" style="font:inherit;font-weight:800;border:0;border-radius:12px;padding:10px 14px;background:#F3EEE3">Cancel</button><button id="ok" style="font:inherit;font-weight:800;border:0;border-radius:12px;padding:10px 14px;background:#12A150;color:#fff">Turn on</button></div>`);
+    const o=box(`<h2 data-is="s18">🔐 Turn on two-factor</h2>
+      <ol data-is="s19"><li>Install Google Authenticator or Microsoft Authenticator.</li><li>Tap <b>+</b> → <b>Scan a QR code</b> and scan this:</li></ol>
+      ${qr?`<div data-is="s20">${qr}</div>`:""}
+      <p data-is="s21">Can't scan? Tap <b>Enter a setup key</b> instead, name it <b>Choko</b>, time based, and type this key:</p>
+      <div data-is="s22">${key.secret}</div>
+      <p data-is="s23">3. Type the 6-digit code the app shows:</p>
+      <input id="c" inputmode="numeric" maxlength="7" placeholder="123 456" aria-label="Two-factor authentication code" data-is="s24">
+      <p id="e" data-is="s25"></p>
+      <div data-is="s26"><button id="x" data-is="s17">Cancel</button><button id="ok" data-is="s27">Turn on</button></div>`);
     o.querySelector("#x").onclick=()=>{ o.remove(); res(false); };
     o.querySelector("#ok").onclick=async()=>{ try{ await post("/api/2fa/enable",{code:o.querySelector("#c").value}); o.remove(); res(true); }catch(e){ o.querySelector("#e").textContent=e.message; } };
   });

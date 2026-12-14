@@ -33,8 +33,8 @@ const css = `
 .flh-b.bad{background:#FF6B4A}.flh-b.alt{background:#fff;border:2px solid #EDE4D3;color:#1D1B2F;width:100%}
 `;
 function ensure(){
-  if (document.getElementById("flh-css")) return;
-  const s=document.createElement("style"); s.id="flh-css"; s.textContent=css; document.head.appendChild(s);
+  if (document.getElementById("flh")) return;
+  (window.ChokoCSS?ChokoCSS.add:(i,c)=>{const s=document.createElement("style");s.textContent=c;document.head.appendChild(s);})("flh-css",css);
   const bar=document.createElement("div"); bar.className="flh"; bar.id="flh"; bar.hidden=true;
   const app=document.getElementById("app");
   app.parentNode.insertBefore(bar, app);
@@ -61,8 +61,8 @@ FLH.update = (w, base, visible=true) => {
   const d=debtOf(w);
   el.hidden=false;
   el.innerHTML=`<div class="row">
-    <div class="st"><div class="lb"><span>❤️ ${T("Financial health")}</span><span>${h}/100 ${mood}</span></div><div class="bar"><i style="width:${h}%;background:${col}"></i></div></div>
-    <div class="st" style="flex:.7"><div class="lb"><span>📊 ${T("Credit")}</span><span style="color:${cc}">${w.credit}</span></div><div class="bar"><i style="width:${(w.credit-300)/5.5}%;background:${cc}"></i></div></div>
+    <div class="st"><div class="lb"><span>❤️ ${T("Financial health")}</span><span>${h}/100 ${mood}</span></div><div class="bar"><i data-sv="width:${h}%;background:${col}"></i></div></div>
+    <div class="st" data-is="s29"><div class="lb"><span>📊 ${T("Credit")}</span><span data-sv="color:${cc}">${w.credit}</span></div><div class="bar"><i data-sv="width:${(w.credit-300)/5.5}%;background:${cc}"></i></div></div>
   </div>${d>0?`<div class="debt">${w.debts.map(x=>`${x.lender}: owe ${R(x.balance)}`).join(" · ")}</div>`:""}`;
 };
 
@@ -73,7 +73,7 @@ FLH.lend = (w, need, opts={}) => new Promise(resolve=>{
   const bankOk=w.credit>=580 && w.health>=35;
   const m=document.createElement("div"); m.className="flh-modal";
   m.innerHTML=`<div class="flh-box" role="dialog" aria-modal="true">
-    <h2>💸 ${T("You're short by {0}",R(need))}</h2><p class="m" style="color:#6B6880">${T("Two lenders are knocking…")}</p>
+    <h2>💸 ${T("You're short by {0}",R(need))}</h2><p class="m" data-is="s30">${T("Two lenders are knocking…")}</p>
     <div class="flh-l"><b>🏦 ${T("Bank loan")}</b> · ${R(amt)}
       <p class="m">${bankOk?T("{0} interest a month, paid back in 4 parts. The bank checks your credit first. Paying on time raises your credit score.",(rate*100)+"%")
         :T("Declined. Your credit score ({0}) or financial health is too low. Banks check that you can afford it.",w.credit)}</p>

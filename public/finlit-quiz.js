@@ -42,7 +42,7 @@ const css=`
 .age-senior .flq-opt{border-radius:12px;box-shadow:none;border:2px solid transparent}
 .age-senior .flq-guide .av{animation:none}
 @media (prefers-reduced-motion:reduce){.flq-burst,.flq-guide .av,.flq-path i.now{animation:none!important}.flq-burst{display:none}}`;
-const st=document.createElement("style"); st.textContent=css; document.head.appendChild(st);
+(window.ChokoCSS?ChokoCSS.add:(i,c)=>{const s=document.createElement("style");s.textContent=c;document.head.appendChild(s);})("flq-css",css);
 
 const COLORS={junior:["#1A7FC4","#2BA84A","#FF7A1A","#7A4DD8"], middle:["#0D7F3F","#14213D","#1A7FC4","#B4581A"], senior:["#14213D","#0D7F3F","#2F4B7C","#8A6A10"]};
 const SHAPES={junior:["▲","◆","●","■"], middle:["A","B","C","D"], senior:["1","2","3","4"]};
@@ -73,7 +73,7 @@ window.FLQuiz={
     const right=done&&post&&ans===q.a;
     const react=!done?"":post?(right?`<div class="flq-react ok">${pick(RIGHT,qi)}${streak>=2?` 🔥 ${streak} in a row!`:""}</div>`:`<div class="flq-react no">${pick(WRONG,qi)}</div>`)
       :`<div class="flq-react lock">${pick(LOCKED,qi)}</div>`;
-    const burst=right?`<div class="flq-burst">${Array.from({length:14},(_,k)=>`<span style="left:${(k*7+5)%96}%;animation-delay:${(k%5)*0.06}s">${["🎉","⭐","💰","✨","🪙"][k%5]}</span>`).join("")}</div>`:"";
+    const burst=right?`<div class="flq-burst">${Array.from({length:14},(_,k)=>`<span data-sv="left:${(k*7+5)%96}%;animation-delay:${(k%5)*0.06}s">${["🎉","⭐","💰","✨","🪙"][k%5]}</span>`).join("")}</div>`:"";
     return `<section class="card flq fade">${burst}
       <div class="flq-top"><span class="flq-badge">${title} · ${qi+1}/${total}</span><span class="flq-xp">${post?"⭐":"⚡"} ${xp} XP</span></div>
       <div class="flq-path">${quiz.map((_,i)=>`<i class="${i<qi||(i===qi&&done)?"done":i===qi?"now":""}"></i>`).join("")}</div>
@@ -82,7 +82,7 @@ window.FLQuiz={
       <div class="flq-grid">${q.o.map((o,i)=>{
         let c="flq-opt";
         if(done){ if(post){ if(i===q.a) c+=" right"; else if(i===ans) c+=" wrong"; else c+=" dim"; } else { c+= i===ans?" pick":" dim"; } }
-        return `<button class="${c}" data-q="${i}" ${done?"disabled":""} style="background:${cols[i%4]}"><span class="sh">${sh[i%4]}</span><span>${o}</span></button>`; }).join("")}</div>
+        return `<button class="${c}" data-q="${i}" ${done?"disabled":""} data-sv="background:${cols[i%4]}"><span class="sh">${sh[i%4]}</span><span>${o}</span></button>`; }).join("")}</div>
       ${react}
       ${done?`<button class="flq-next" id="qnext">${T(qi<total-1?"Next question →":post?"See my results 🏆":"Start the game 🚀")}</button>`
             :`<p class="flq-foot">${T(post?"Tap your answer. We'll show you straight away.":"Just guess! Warm-up answers don't count against you.")}</p>`}

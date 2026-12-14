@@ -87,10 +87,11 @@ USER_WINDOW = 15 * 60         # ... per 15 minutes
 MIN_PASSWORD = 10
 COMMON_PASSWORDS = {"password", "password1", "password123", "p4ssw0rd", "12345678", "123456789", "1234567890", "qwerty123",
                     "letmein123", "welcome123", "admin123", "iloveyou1", "choko12345", "teacher123", "school123", "abc12345"}
-# Browser security rules for every page: scripts and connections only from this server (plus Google Fonts),
-# no embedding in other sites, no camera/mic/location.
-CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-       "font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; "
+# Browser security rules for every page: scripts, styles, fonts and connections only from this server,
+# no inline styles (see public/choko-style.js), no embedding in other sites, no camera/mic/location.
+# style-src blob: is only for older browsers without constructable stylesheets (ChokoCSS.add fallback).
+CSP = ("default-src 'self'; script-src 'self'; style-src 'self' blob:; "
+       "font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; "
        "connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; "
        "form-action 'self'; object-src 'none'")
 PBKDF2_ITERATIONS = 310_000
@@ -611,8 +612,14 @@ class Handler(SimpleHTTPRequestHandler):
 
     def end_headers(self):
         p = urlparse(self.path).path
-        if not p.startswith("/api/") and (p.endswith((".html", ".js")) or p == "/"):
-            self.send_header("Cache-Control", "no-cache")
+        if not p.startswith("/api/"):
+            if p.endswith(".html") or p.endswith("/"):
+                # pages: never stored by the browser or proxies (the service worker keeps its own offline copy)
+                self.send_header("Cache-Control", "no-cache, no-store, must-revalidate")
+            elif p.endswith((".js", ".css", ".webmanifest")):
+                self.send_header("Cache-Control", "no-cache")          # always check for updates
+            elif p.endswith((".woff2", ".png", ".svg", ".ico")):
+                self.send_header("Cache-Control", "public, max-age=604800")  # fonts/images: a week, saves learners' data
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("Referrer-Policy", "same-origin")

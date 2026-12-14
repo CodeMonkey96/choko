@@ -16,7 +16,7 @@ el.innerHTML=`<div><img class="logo" src="brand/logo.svg" alt="Choko"><h1>Certif
   <div><p class="sub">This certifies that</p><div class="name">${esc(r.name)}</div>
     <p class="why">${T("completed {0} Choko money game{1}, earned {2} badge{3} and {4} XP, and reached",`<b>${r.finished}</b>`,r.finished===1?"":"s",`<b>${badges.length}</b>`,badges.length===1?"":"s",`<b>${r.xp}</b>`)}</p>
     <span class="lvl">Level ${r.level} · ${esc(r.levelName)}</span></div>
-  <div class="badges">${badges.slice(0,8).map(b=>`<span><i>${b.ic}</i>${esc(b.name)}</span>`).join("")||'<span style="width:auto;font-size:4mm">Keep playing to earn badges!</span>'}</div>
+  <div class="badges">${badges.slice(0,8).map(b=>`<span><i>${b.ic}</i>${esc(b.name)}</span>`).join("")||'<span data-is="s42">Keep playing to earn badges!</span>'}</div>
   <div class="foot"><div class="sig">Facilitator</div><div class="seal">Choko<br>${new Date().getFullYear()}</div>
     <div class="sig">${esc(r.className||r.ageLabel)}${r.school?" · "+esc(r.school):""}<br>${date}</div></div>`;
 })();

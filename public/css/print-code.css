@@ -1,0 +1,9 @@
+/* Choko · printable group-code page opened from the facilitator page */
+body{font-family:Nunito,Arial,sans-serif;text-align:center;color:#14213D;padding:40px}
+img{height:60px}
+.c{font-size:96px;font-weight:900;letter-spacing:.12em;margin:20px 0;border:6px dashed #12A150;border-radius:24px;padding:20px}
+.s{font-size:22px}
+.qr{margin:10px auto}
+.qr svg{display:block;margin:0 auto}
+@media print{button{display:none}
+}

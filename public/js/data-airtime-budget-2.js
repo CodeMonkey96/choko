@@ -122,10 +122,10 @@ function clearRuns(){try{localStorage.removeItem(KEY);}catch(e){}}
 /* ---------- views ---------- */
 function jarsHTML(){
   const max = Math.max(250,...Object.values(S.jars));
-  return `<div class="jars">${JARS.map(j=>`<div class="jar" id="jar-${j.k}"><div class="fill" style="background:${j.c};height:${Math.min(100,S.jars[j.k]/max*100)}%"></div><div class="ic">${j.ic}</div><div class="nm">${j.n}</div><div class="amt">${R(S.jars[j.k])}</div></div>`).join('')}</div>
+  return `<div class="jars">${JARS.map(j=>`<div class="jar" id="jar-${j.k}"><div class="fill" data-sv="background:${j.c};height:${Math.min(100,S.jars[j.k]/max*100)}%"></div><div class="ic">${j.ic}</div><div class="nm">${j.n}</div><div class="amt">${R(S.jars[j.k])}</div></div>`).join('')}</div>
   <div class="meters">
-    <div class="meter"><div class="lbl"><span>🎯 Trip goal</span><span>${R(S.jars.savings)} / ${R(GOAL)}</span></div><div class="bar"><i style="width:${Math.min(100,S.jars.savings/GOAL*100)}%;background:var(--good)"></i></div></div>
-    <div class="meter"><div class="lbl"><span>😊 Happiness</span><span>${S.happy}</span></div><div class="bar"><i style="width:${S.happy}%;background:${S.happy>=50?'var(--sun)':'var(--coral)'}"></i></div></div>
+    <div class="meter"><div class="lbl"><span>🎯 Trip goal</span><span>${R(S.jars.savings)} / ${R(GOAL)}</span></div><div class="bar"><i data-sv="width:${Math.min(100,S.jars.savings/GOAL*100)}%;background:var(--good)"></i></div></div>
+    <div class="meter"><div class="lbl"><span>😊 Happiness</span><span>${S.happy}</span></div><div class="bar"><i data-sv="width:${S.happy}%;background:${S.happy>=50?'var(--sun)':'var(--coral)'}"></i></div></div>
   </div>`;
 }
 function notesHTML(){ if(!S.notes.length) return ''; const h=S.notes.map(n=>`<div class="warn">${n}</div>`).join(''); S.notes=[]; return h; }
@@ -140,7 +140,7 @@ home(){
   <section class="card fade">
     <h3>What's your name?</h3>
     <input type="text" id="nm" placeholder="e.g. Lerato" aria-label="What's your name?" maxlength="24" value="${esc(S.name)}">
-    <p class="muted small" style="margin-top:10px">First a 5-question warm-up quiz, then the game, then the same quiz again to see what you've learnt.</p>
+    <p class="muted small" data-is="s35">First a 5-question warm-up quiz, then the game, then the same quiz again to see what you've learnt.</p>
     <button class="btn primary block" id="start">Let's go →</button>
   </section>`;
 },
@@ -184,10 +184,10 @@ week(){
   } else if(S.step==='event'){
     const e=EVENTS[S.events[S.ei]];
     if(!S.outcome){
-      body = `<div class="row" style="align-items:center;gap:14px"><div class="event-ic">${e.ic}</div><div><span class="tag">Week ${S.week} · ${e.tag}</span><h2 style="margin-top:6px">${e.title}</h2></div></div>
+      body = `<div class="row" data-is="s43"><div class="event-ic">${e.ic}</div><div><span class="tag">Week ${S.week} · ${e.tag}</span><h2 data-is="s44">${e.title}</h2></div></div>
         <p>${e.text}</p>${e.ch.map((c,i)=>`<button class="choice" data-c="${i}">${c.t}${c.s?`<span class="sub">${c.s}</span>`:''}</button>`).join('')}`;
     } else {
-      body = `<div class="row" style="align-items:center;gap:14px"><div class="event-ic">${e.ic}</div><div><span class="tag">Week ${S.week} · ${e.tag}</span><h2 style="margin-top:6px">${e.title}</h2></div></div>
+      body = `<div class="row" data-is="s43"><div class="event-ic">${e.ic}</div><div><span class="tag">Week ${S.week} · ${e.tag}</span><h2 data-is="s44">${e.title}</h2></div></div>
         <div class="outcome"><b>What happened:</b> ${S.outcome}</div>
         <div class="tip"><b>💡 Money tip:</b> ${e.tip}</div>
         <button class="btn teal block" id="enext">Continue →</button>`;
@@ -205,7 +205,7 @@ results(){
     <span class="pill">Month complete</span>
     <h1>${reached?'Trip booked! 🎉':'So close…'}</h1>
     <p>${reached?`${S.name||'You'} saved ${R(S.jars.savings)} and made the school trip.`:`You saved ${R(S.jars.savings)} of ${R(GOAL)}. Try a different plan next time!`}</p>
-    <div class="big">${score}<span style="font-size:1.2rem"> / 100 Money Score</span></div>
+    <div class="big">${score}<span data-is="s45"> / 100 Money Score</span></div>
   </section>
   <section class="card fade">${jarsHTML()}
     ${S.raided?`<div class="warn">You dipped into savings ${R(S.raided)} to cover other jars.</div>`:''}
@@ -223,8 +223,8 @@ summary(){
   return `<section class="card fade">
     <span class="tag">Your learning</span>
     <h2>${post>pre?`You improved by ${post-pre} ${post-pre===1?'answer':'answers'}! 🚀`:post===QUIZ.length?'Perfect score! 🏆':'Nice work!'}</h2>
-    <div class="cmp"><span>Before</span><div class="bar"><i style="width:${pre/QUIZ.length*100}%;background:var(--muted)"></i></div><b>${pre}/${QUIZ.length}</b></div>
-    <div class="cmp"><span>After</span><div class="bar"><i style="width:${post/QUIZ.length*100}%;background:var(--teal)"></i></div><b>${post}/${QUIZ.length}</b></div>
+    <div class="cmp"><span>Before</span><div class="bar"><i data-sv="width:${pre/QUIZ.length*100}%;background:var(--muted)"></i></div><b>${pre}/${QUIZ.length}</b></div>
+    <div class="cmp"><span>After</span><div class="bar"><i data-sv="width:${post/QUIZ.length*100}%;background:var(--teal)"></i></div><b>${post}/${QUIZ.length}</b></div>
   </section>
   <section class="card fade"><h3>The answers</h3>
     ${QUIZ.map((q,i)=>`<p><b>${i+1}. ${q.q}</b><br>${S.post[i]===q.a?'✅':'❌'} ${q.o[q.a]}</p>`).join('')}

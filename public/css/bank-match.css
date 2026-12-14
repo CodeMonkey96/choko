@@ -1,0 +1,11 @@
+/* Choko · bank-match.html page styles (moved out of the page so the CSP needs no unsafe-inline) */
+  .prods{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-top:8px}
+  .prod{font:inherit;text-align:left;background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px;cursor:pointer;color:var(--ink)}
+  .prod:hover{border-color:var(--teal)}
+  .prod .ic{font-size:1.4rem}
+  .prod small{display:block;color:var(--muted);margin-top:3px;font-size:.8rem}
+  .cards span{display:inline-block;margin:3px;padding:4px 9px;border-radius:10px;background:#F1EADC;color:#B3AA98;font-size:.82rem;font-weight:700}
+  .cards span.got{background:#E3F6EC;color:var(--good)}
+  .event-ic{font-size:2.4rem}
+  .sipho{display:flex;gap:10px;align-items:center}
+  .sipho .ic{font-size:1.8rem}

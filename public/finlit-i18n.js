@@ -228,7 +228,5 @@ function startAuto(){
 window.FLI18N_C_ADD=addDict;
 startAuto();
 document.documentElement.lang=lang();
-const st=document.createElement("style");
-st.textContent=`.fl-langs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.fl-langs button{font:inherit;font-weight:800;font-size:.85rem;border:2px solid #F0E6D2;background:#fff;color:#14213D;border-radius:99px;padding:6px 12px;cursor:pointer}.fl-langs button.on{background:#14213D;color:#fff;border-color:#14213D}`;
-document.head.appendChild(st);
+(window.ChokoCSS?ChokoCSS.add:(i,c)=>{const s=document.createElement("style");s.textContent=c;document.head.appendChild(s);})("fl-langs-css",`.fl-langs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.fl-langs button{font:inherit;font-weight:800;font-size:.85rem;border:2px solid #F0E6D2;background:#fff;color:#14213D;border-radius:99px;padding:6px 12px;cursor:pointer}.fl-langs button.on{background:#14213D;color:#fff;border-color:#14213D}`);
 })();

@@ -1,0 +1,28 @@
+/* Choko · playground.html page styles (moved out of the page so the CSP needs no unsafe-inline) */
+  .pgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+  .pg{display:block;text-decoration:none;color:var(--ink);background:#fff;border-radius:18px;padding:16px;box-shadow:0 2px 0 var(--line),0 10px 30px rgba(29,27,47,.06);border:2px solid transparent}
+  .pg:hover{border-color:var(--good)}
+  .pg .ic{font-size:2rem}
+  .pg h2{font-size:1.15rem;margin:6px 0 2px}
+  .pg .st{float:right;font-size:1.2rem}
+  .steps{display:flex;gap:6px;margin:0 0 12px}
+  .steps span{flex:1;text-align:center;font-size:.75rem;font-weight:800;padding:6px;border-radius:99px;background:#F1EADC;color:#8A8270;text-transform:uppercase;letter-spacing:.04em}
+  .steps span.on{background:var(--ink);color:#fff}
+  .steps span.done{background:#E3F6EC;color:var(--good)}
+  .ctl{margin:12px 0}
+  .ctl label{display:flex;justify-content:space-between;font-weight:800;margin-bottom:4px}
+  .ctl label b{font-family:"Baloo 2";font-size:1.15rem;color:var(--teal)}
+  input[type=range]{width:100%;accent-color:#12A150;height:28px}
+  .tog{display:flex;gap:6px;flex-wrap:wrap}
+  .tog button{font:inherit;font-weight:800;border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 12px;cursor:pointer;color:var(--ink)}
+  .tog button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .out{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:12px 0}
+  .out>div{background:#FBF7EF;border-radius:14px;padding:10px}
+  .out small{display:block;font-size:.72rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .out b{font-family:"Baloo 2";font-size:1.35rem}
+  .out>.best{background:#E3F6EC;outline:2px solid #12A150}
+  .out>.worst{background:#FDECEC}
+  svg.ch{width:100%;height:auto;display:block;margin-top:6px}
+  .say{display:flex;gap:10px;align-items:flex-start;background:#E9F7EF;border-radius:16px;padding:10px 12px;margin:10px 0}
+  .say img{width:40px;height:40px;flex:none}
+  .edu{font-size:.8rem;color:var(--muted);text-align:center;margin-top:18px}

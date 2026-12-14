@@ -60,7 +60,7 @@ P.checkRewards=async()=>{
   const up=old ? r.level>old.level : r.level>1;
   if(!fresh.length && !up) return;
   const T=window.FLT||(s=>s);
-  const lines=(up?[`⬆️ <b>${T("Level")} ${r.level}: ${T(r.levelName)}</b>`]:[]).concat(fresh.map(b=>`${b.ic} <b>${T(b.name)}</b> <span style="color:#5A6378">${T(b.desc)}</span>`));
+  const lines=(up?[`⬆️ <b>${T("Level")} ${r.level}: ${T(r.levelName)}</b>`]:[]).concat(fresh.map(b=>`${b.ic} <b>${T(b.name)}</b> <span data-is="s23">${T(b.desc)}</span>`));
   const go=await P.modal(up?T("Level up! 🎉"):T("New badge! 🏅"), lines.join("<br>")+`<br><br>⭐ ${r.xp} XP`,
     [{label:T("See my profile"),kind:"primary",value:true},{label:T("Keep playing"),value:false}]);
   if(go) location.href="me.html";

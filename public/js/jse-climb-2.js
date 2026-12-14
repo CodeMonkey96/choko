@@ -147,10 +147,10 @@ function finish(){
 function spark(arr){
   if(!arr||arr.length<2) return `<p class="muted">${T("Price history starts after the first year.")}</p>`;
   const W_=300,H_=90,mx=Math.max(...arr),mn=Math.min(...arr),X=i=>8+(W_-16)*i/(arr.length-1),Y=v=>8+(H_-24)*(1-(v-mn)/((mx-mn)||1));
-  return `<svg viewBox="0 0 ${W_} ${H_}" style="width:100%;max-width:420px;height:auto" role="img" aria-label="${T("Price history")}">
+  return `<svg viewBox="0 0 ${W_} ${H_}" data-is="s94" role="img" aria-label="${T("Price history")}">
     <polyline fill="none" stroke="${arr[arr.length-1]>=arr[0]?"#12A150":"#E5484D"}" stroke-width="3" stroke-linejoin="round" points="${arr.map((v,i)=>X(i)+","+Y(v)).join(" ")}"/>
     ${arr.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="3" fill="#14213D"/><text x="${X(i)}" y="${H_-2}" font-size="9" text-anchor="middle" fill="#5A6378">${i===0?T("Start"):T("Y{0}",i)}</text>`).join("")}
-  </svg><p class="muted" style="font-size:.8rem">${T("Start")} ${R(arr[0])} → ${T("now")} ${R(arr[arr.length-1])}</p>`;
+  </svg><p class="muted" data-is="s67">${T("Start")} ${R(arr[0])} → ${T("now")} ${R(arr[arr.length-1])}</p>`;
 }
 function research(id){
   const c=S.cos.find(x=>x.id===id), pr=PROFILE[id], d=S.diff||"easy";
@@ -165,7 +165,7 @@ function research(id){
   const move=m=>m==null?"":`<b class="${m>=0?"up":"down"}">${m>=0?"▲":"▼"}${d==="easy"?" "+Math.abs(m*100).toFixed(0)+"%":""}</b>`;
   const next=S.news[S.round], nx=next&&next.fx?next.fx[c.sector]||0:0;
   const html=`<div class="rs-ov" role="dialog" aria-modal="true"><div class="rs-box card">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div><span class="tag">🔍 ${T("Research desk")} · ${FL.DIFF[d].label}</span><h2 style="margin:6px 0 0">${c.n}</h2><span class="sector">${T(c.sector)}</span></div><button class="btn ghost" id="rsx" aria-label="${T("Close")}">✕</button></div>
+    <div data-is="s95"><div><span class="tag">🔍 ${T("Research desk")} · ${FL.DIFF[d].label}</span><h2 data-is="s96">${c.n}</h2><span class="sector">${T(c.sector)}</span></div><button class="btn ghost" id="rsx" aria-label="${T("Close")}">✕</button></div>
     <p>${T(pr.about)}</p>
     ${d!=="hard"?`<div class="rs-facts"><div><small>${T("Price")}</small><b>${R(c.price)}</b></div><div><small>${T("Dividend")}</small><b>${(c.div*100).toFixed(0)}%</b></div><div><small>${T("Risk")}</small><b>${risk}</b></div><div><small>${T("You own")}</small><b>${R(own)}</b></div></div>`
       :`<div class="rs-facts"><div><small>${T("Price")}</small><b>${R(c.price)}</b></div><div><small>${T("You own")}</small><b>${R(own)}</b></div></div>`}
@@ -174,9 +174,9 @@ function research(id){
       :d==="medium"?`<h3>🧭 ${T("What tends to move it")}</h3><p class="muted">${T(pr.up[0])} ▲ · ${T(pr.down[0])} ▼</p>`:""}
     <h3>📰 ${T("Past news")}</h3>
     ${past.length?`<ul class="rs-news">${past.map(p=>`<li><span class="muted">${T("Year {0}",p.year)}</span> ${FL.esc(T(p.t))} ${d!=="hard"?move(p.moves&&p.moves[id]):""}</li>`).join("")}</ul>
-      ${d==="hard"?`<p class="muted" style="font-size:.8rem">${T("On Hard you work out yourself how each headline affected this company.")}</p>`:""}`:`<p class="muted">${T("No news yet. Come back after the first year.")}</p>`}
+      ${d==="hard"?`<p class="muted" data-is="s67">${T("On Hard you work out yourself how each headline affected this company.")}</p>`:""}`:`<p class="muted">${T("No news yet. Come back after the first year.")}</p>`}
     ${d==="easy"&&next?`<div class="hint">🔮 ${T("Next headline for this company:")} <b class="${nx>0?"up":nx<0?"down":""}">${nx>0?T("probably good ▲"):nx<0?T("probably bad ▼"):T("probably no big effect")}</b></div>`:""}
-    <p class="muted" style="font-size:.78rem">${T("Made-up company for learning. Real research also looks at profits, debt and management, and past prices never promise future ones.")}</p>
+    <p class="muted" data-is="s97">${T("Made-up company for learning. Real research also looks at profits, debt and management, and past prices never promise future ones.")}</p>
     <button class="btn primary" id="rsok">${T("Back to trading")}</button></div></div>`;
   const host=document.createElement("div"); host.innerHTML=html; document.body.appendChild(host);
   const close=()=>{ host.remove(); render(); };
@@ -204,10 +204,10 @@ function render(){
     const beat=nw>lv;
     app.innerHTML=FL.walletHTML(W,sv,"Shares")+`<section class="card fade"><h1>${rank(nw)}</h1>
       <div class="race"><div><div class="fl-lbl">You</div><div class="fl-big">${R(nw)}</div></div><div><div class="fl-lbl">😴 Lazy Lerato</div><div class="fl-big">${R(lv)}</div></div></div>
-      <p style="margin-top:10px">${beat?"🎉 You beat Lerato! Most players don't.":"Lerato wins. That's the big lesson: spreading your money out and holding usually beats trading a lot."}</p>
+      <p data-is="s35">${beat?"🎉 You beat Lerato! Most players don't.":"Lerato wins. That's the big lesson: spreading your money out and holding usually beats trading a lot."}</p>
       <p>Score <b>${S.score}</b> · Trades ${S.trades} · Fees paid ${R(S.fees)} · Panic sells ${S.panic}</p>
       ${W.sharkUsed?`<p class="fb bad">You borrowed from a mashonisa. Borrowing to invest can wipe you out when markets fall.</p>`:""}
-      <button class="btn primary" id="again">Play again</button>${S.level!=="senior"?`<button class="btn" id="up">Try the next level ⬆️</button>`:""}<a class="btn ghost" href="index.html" style="text-decoration:none;display:inline-block">All games</a></section>`;
+      <button class="btn primary" id="again">Play again</button>${S.level!=="senior"?`<button class="btn" id="up">Try the next level ⬆️</button>`:""}<a class="btn ghost" href="index.html" data-is="s38">All games</a></section>`;
     document.getElementById("again").onclick=()=>start(S.level,S.name);
     const up=document.getElementById("up"); if(up) up.onclick=()=>{ const nx=S.level==="junior"?"middle":"senior"; if(window.FinLitTheme) FinLitTheme.set(nx); start(nx,S.name); };
     FL.bind(app,()=>W,render);
@@ -220,7 +220,7 @@ function render(){
     ${next?`<div class="hint">🔮 <b>${T("Next headline:")}</b> <span class="lock">${FL.esc(T(next.t))}</span><br><span class="muted">${S.diff==="hard"?"No hints on Hard. Read the market yourself!":T("Hint:")+" <span>"+next.hint+"</span>"}</span></div>`:""}
     <table><tr><th>${T("Company")}</th><th>${T("Price")}</th><th>${T("You own")}</th><th></th></tr>
     ${S.cos.map(c=>{const ch=(c.price-c.last)/c.last*100; return `<tr><td><b>${c.n}</b><br><span class="sector">${c.sector}</span>
-      ${L.hints?`<br><span class="muted" style="font-size:.78rem">Dividend ${(c.div*100).toFixed(0)}% · risk ${c.vol>0.15?"high":c.vol>0.1?"medium":"low"}</span>`:""}
+      ${L.hints?`<br><span class="muted" data-is="s97">Dividend ${(c.div*100).toFixed(0)}% · risk ${c.vol>0.15?"high":c.vol>0.1?"medium":"low"}</span>`:""}
       <br><button class="btn ghost rs" data-research="${c.id}">🔍 ${T("Research")}${S.diff==="hard"&&!(S.paid&&S.paid[c.id]===S.round)?` · ${R(RESEARCH_FEE)}`:""}</button></td>
       <td>${R(c.price)}<br>${S.round?`<span class="${ch>=0?"up":"down"}">${ch>=0?"▲":"▼"} ${Math.abs(ch).toFixed(0)}%</span>`:""}</td>
       <td>${R(S.hold[c.id]*c.price)}</td>

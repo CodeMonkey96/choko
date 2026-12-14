@@ -30,19 +30,19 @@ async function api(path,opt){
 async function load(){ const [f,t]=rangeDates(); try{ D=await api('/api/sudo/overview?from='+encodeURIComponent(f||'')+'&to='+encodeURIComponent(t||'')); err=''; try{ SEC=await api('/api/sudo/audit'); }catch(e){ SEC=null; } }catch(e){ if(e.status===401||e.status===403){ ME=null; err=e.status===403?'This account is not a sudo user.':''; } else err='Could not load data.'; } }
 
 function setup2fa(){
-  return `<div class="login card" style="max-width:520px"><h1 style="margin-top:0">🔐 Turn on two-factor login</h1>
+  return `<div class="login card" data-is="s61"><h1 data-is="s62">🔐 Turn on two-factor login</h1>
     <p class="muted">HQ can see every learner's data, so it needs a second lock: a 6-digit code from an app on your phone, as well as your password.</p>
-    ${!TFA?`<ol class="muted" style="line-height:1.6"><li>Install <b>Google Authenticator</b> or <b>Microsoft Authenticator</b> on your phone.</li><li>Press the button below to get your setup key.</li></ol>
-      <button class="primary" id="tfa-start" style="width:100%">Get my setup key</button>`
-    :`<ol class="muted" style="line-height:1.6"><li>In the app, tap <b>+</b> → <b>Scan a QR code</b> and scan this:</li></ol>
-      ${(function(){ try{ return window.ChokoQR?`<div style="display:flex;justify-content:center;padding:6px 0;background:#fff;border-radius:10px">${window.ChokoQR.toSVG(TFA.uri,{moduleSize:6})}</div>`:""; }catch(e){ return ""; } })()}
-      <p class="muted" style="font-size:.85rem">Can't scan? Tap <b>Enter a setup key</b> instead. Account name: <b>Choko</b>. Key:</p>
-      <div style="font-family:ui-monospace,monospace;font-size:1.15rem;background:#0B1222;border:1px solid var(--line);border-radius:10px;padding:12px;letter-spacing:.06em;word-break:break-all;user-select:all">${esc(TFA.secret)}</div>
-      <p class="muted" style="font-size:.8rem">Type of key: <b>Time based</b>. Keep this key private; don't screenshot it into a shared album.</p>
+    ${!TFA?`<ol class="muted" data-is="s63"><li>Install <b>Google Authenticator</b> or <b>Microsoft Authenticator</b> on your phone.</li><li>Press the button below to get your setup key.</li></ol>
+      <button class="primary" id="tfa-start" data-is="s64">Get my setup key</button>`
+    :`<ol class="muted" data-is="s63"><li>In the app, tap <b>+</b> → <b>Scan a QR code</b> and scan this:</li></ol>
+      ${(function(){ try{ return window.ChokoQR?`<div data-is="s65">${window.ChokoQR.toSVG(TFA.uri,{moduleSize:6})}</div>`:""; }catch(e){ return ""; } })()}
+      <p class="muted" data-is="s55">Can't scan? Tap <b>Enter a setup key</b> instead. Account name: <b>Choko</b>. Key:</p>
+      <div data-is="s66">${esc(TFA.secret)}</div>
+      <p class="muted" data-is="s67">Type of key: <b>Time based</b>. Keep this key private; don't screenshot it into a shared album.</p>
       <ol start="3" class="muted"><li>Type the 6-digit code the app shows:</li></ol>
-      <input id="tfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123 456" aria-label="Two-factor authentication code" style="font-size:1.4rem;letter-spacing:.2em;text-align:center">
-      <button class="primary" id="tfa-ok" style="width:100%;margin-top:6px">Turn on two-factor</button>`}
-    ${err?`<p class="err">${esc(err)}</p>`:''}<p style="margin-top:12px"><button id="logout2">Log out</button></p></div>`;
+      <input id="tfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123 456" aria-label="Two-factor authentication code" data-is="s68">
+      <button class="primary" id="tfa-ok" data-is="s69">Turn on two-factor</button>`}
+    ${err?`<p class="err">${esc(err)}</p>`:''}<p data-is="s6"><button id="logout2">Log out</button></p></div>`;
 }
 function security(){
   if(!SEC) return '';
@@ -51,13 +51,13 @@ function security(){
     <div class="kpis"><div class="kpi"><div class="v ${SEC.fails24h>10?'bad':''}">${SEC.fails24h}</div><div class="l">Failed sign-ins, last 24 h</div></div>
       <div class="kpi"><div class="v ${no2.length?'bad':'good'}">${SEC.accounts.length-no2.length}/${SEC.accounts.length}</div><div class="l">Active accounts with two-factor</div></div></div>
     ${no2.length?`<p class="muted">Without two-factor: ${no2.map(a=>esc(a.username)+(a.role==='sudo'?' (HQ!)':'')).join(', ')}. Facilitators can be asked to turn it on; HQ accounts must.</p>`:''}
-    <div class="tw" style="max-height:380px"><table data-t="audit"><tr><th>When</th><th data-f>Who</th><th data-f>Action</th><th>What</th><th data-f>IP</th><th>Detail</th></tr>
-    ${SEC.log.map(a=>`<tr><td data-v="${esc(a.at)}">${when(a.at)}</td><td>${esc(a.actor)}</td><td>${bad(a.action)?`<span class="bad">${esc(a.action)}</span>`:esc(a.action)}</td><td>${esc(a.target)}</td><td>${esc(a.ip)}</td><td style="white-space:normal">${esc(a.detail)}</td></tr>`).join('')||'<tr class="empty"><td colspan="6" class="muted">Nothing logged yet.</td></tr>'}</table></div></div>`;
+    <div class="tw" data-is="s70"><table data-t="audit"><tr><th>When</th><th data-f>Who</th><th data-f>Action</th><th>What</th><th data-f>IP</th><th>Detail</th></tr>
+    ${SEC.log.map(a=>`<tr><td data-v="${esc(a.at)}">${when(a.at)}</td><td>${esc(a.actor)}</td><td>${bad(a.action)?`<span class="bad">${esc(a.action)}</span>`:esc(a.action)}</td><td>${esc(a.target)}</td><td>${esc(a.ip)}</td><td data-is="s71">${esc(a.detail)}</td></tr>`).join('')||'<tr class="empty"><td colspan="6" class="muted">Nothing logged yet.</td></tr>'}</table></div></div>`;
 }
 function login(){
-  return `<div class="login card"><h1 style="margin-top:0">Choko HQ</h1><p class="muted">Sudo access only.</p>
+  return `<div class="login card"><h1 data-is="s62">Choko HQ</h1><p class="muted">Sudo access only.</p>
     <input id="u" placeholder="Username" autocomplete="username" aria-label="Username"><input id="p" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password">
-    ${err?`<p class="err">${esc(err)}</p>`:''}<button class="primary" id="go" style="width:100%;margin-top:6px">Log in</button></div>`;
+    ${err?`<p class="err">${esc(err)}</p>`:''}<button class="primary" id="go" data-is="s69">Log in</button></div>`;
 }
 function kpis(){
   const P=D.players, now=Date.now(), day=86400e3;
@@ -70,16 +70,16 @@ function kpis(){
     ['Finish rate',opens?Math.round(fin/opens*100)+'%':'–'],['Avg time / player',P.length?mins(Math.round(secs/P.length)):'–'],
     ['Avg health',hs.length?Math.round(hs.reduce((a,b)=>a+b,0)/hs.length):'–'],['Used a loan shark',pr.length?Math.round(shark/pr.length*100)+'%':'–'],
     ['All results',D.runs.length],
-    ['Came back another day',D.retention&&D.retention.d1[1]?pct(D.retention.d1[0],D.retention.d1[1])+` <small style="font-size:.8rem;color:var(--muted)">${D.retention.d1[0]}/${D.retention.d1[1]}</small>`:'–'],
+    ['Came back another day',D.retention&&D.retention.d1[1]?pct(D.retention.d1[0],D.retention.d1[1])+` <small data-is="s72">${D.retention.d1[0]}/${D.retention.d1[1]}</small>`:'–'],
     ['Notebook notes',D.learn?D.learn.notes:'–'],['Free hints used',D.learn?D.learn.hints:'–'],
     ['Playgrounds finished',D.learn?Object.values(D.learn.playgrounds||{}).reduce((a,b)=>a+b,0):'–'],
-    ['Came back after a week',D.retention&&D.retention.w1[1]?pct(D.retention.w1[0],D.retention.w1[1])+` <small style="font-size:.8rem;color:var(--muted)">${D.retention.w1[0]}/${D.retention.w1[1]}</small>`:'–']];
+    ['Came back after a week',D.retention&&D.retention.w1[1]?pct(D.retention.w1[0],D.retention.w1[1])+` <small data-is="s72">${D.retention.w1[0]}/${D.retention.w1[1]}</small>`:'–']];
   return `<div class="kpis">${k.map(x=>`<div class="kpi"><div class="v">${x[1]}</div><div class="l">${x[0]}</div></div>`).join('')}</div>`;
 }
 function daily(){
   const d=D.daily.slice().reverse(), max=Math.max(1,...d.map(x=>x.players));
   return `<div class="card"><h2>Active players per day <span class="muted">(last ${d.length} days with activity)</span></h2>
-    ${d.length?`<div class="bars">${d.map(x=>`<div style="height:${x.players/max*100}%" title="${x.day}: ${x.players} players, ${x.events} events"><span>${x.day.slice(8)}</span></div>`).join('')}</div><div style="height:18px"></div>`:'<p class="muted">No activity yet.</p>'}</div>`;
+    ${d.length?`<div class="bars">${d.map(x=>`<div data-sv="height:${x.players/max*100}%" title="${x.day}: ${x.players} players, ${x.events} events"><span>${x.day.slice(8)}</span></div>`).join('')}</div><div data-is="s73"></div>`:'<p class="muted">No activity yet.</p>'}</div>`;
 }
 function gamesTable(){
   const rows=Object.keys(GN).map(g=>{ const a=D.games.find(x=>x.game===g)||{}; const rs=D.runs.filter(r=>r.game===g);
@@ -107,7 +107,7 @@ function playersTable(){
 function detail(){
   if(!SEL) return '';
   const p=SEL.player;
-  return `<div class="card detail"><div class="row" style="justify-content:space-between"><h2>${esc(p.name)} · ${esc(p.group_code)}</h2><div class="row"><button id="pinr" class="mini">Reset PIN</button><button id="delp" class="mini" style="border-color:var(--red);color:var(--red)">Delete this learner's data</button><button id="close">Close</button></div></div>
+  return `<div class="card detail"><div class="row" data-is="s74"><h2>${esc(p.name)} · ${esc(p.group_code)}</h2><div class="row"><button id="pinr" class="mini">Reset PIN</button><button id="delp" class="mini" data-is="s75">Delete this learner's data</button><button id="close">Close</button></div></div>
     <p class="muted">Grade ${p.grade||'–'} · age ${p.age_years||'–'} · joined ${when(p.created_at)} · last seen ${ago(p.last_seen)}</p>
     <div class="cols"><div><h2>Results</h2><div class="tw"><table data-t="pruns"><tr><th data-f>Game</th><th>Score</th><th>Health</th><th>Credit</th><th data-f>Shark</th><th>When</th></tr>
       ${SEL.runs.map(r=>`<tr><td>${GN[r.game]||r.game}</td><td>${r.data.score??r.data.shield??''}</td><td>${r.data.health??''}</td><td>${r.data.credit??''}</td><td>${r.data.usedShark?'<span class="bad">Yes</span>':'No'}</td><td data-v="${esc(r.created_at)}">${when(r.created_at)}</td></tr>`).join('')||'<tr class="empty"><td colspan="6" class="muted">No finished games yet.</td></tr>'}</table></div></div>
@@ -118,13 +118,13 @@ function feed(){
     ${D.activity.map(a=>`<tr class="click" data-p="${a.profile_id}"><td data-v="${esc(a.at)}">${ago(a.at)}</td><td>${esc(a.name||'?')}</td><td>${esc(a.group_code||'')}</td><td data-fv="${a.type}"><span class="pill t-${a.type}">${a.type}</span></td><td>${GN[a.game]||''}</td><td class="muted">${a.detail.secs?mins(a.detail.secs):''}${a.detail.score!=null?' score '+a.detail.score:''}${a.detail.closed?' (closed app)':''}</td></tr>`).join('')||'<tr class="empty"><td colspan="6" class="muted">Nothing yet.</td></tr>'}</table></div></div>`;
 }
 function accounts(){
-  return `<div class="card"><h2>Staff accounts</h2><div class="tw"><table data-t="users"><tr><th>Username</th><th data-f>Role</th><th data-f>School</th><th>Classes</th><th>Created</th><th data-f>Status</th><th></th></tr>${D.users.map(u=>`<tr class="${u.active?'':'off'}"><td>${esc(u.username)}</td><td data-fv="${u.role}">${u.role==='sudo'?'<span class="pill" style="background:#713F12">sudo</span>':'facilitator'}</td><td>${esc(u.school||'')}</td><td>${D.groups.filter(g=>g.owner===u.username).length}</td><td data-v="${esc(u.created_at)}">${when(u.created_at)}</td><td>${u.active?'<span class="good">Active</span>':'<span class="bad">Switched off</span>'}</td><td>${u.username===ME.username?'<span class="muted">you</span>':`<button class="mini tog" data-u="${esc(u.username)}" data-a="${u.active?0:1}">${u.active?'Switch off':'Switch on'}</button>`}</td></tr>`).join('')}</table></div>
-    <h2 style="margin-top:14px">Reset a password</h2>
-    <div class="row"><select id="pu" aria-label="Account to reset the password for" style="flex:1;min-width:120px;font:inherit;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:#0B1222;color:var(--ink)">${D.users.map(u=>`<option>${esc(u.username)}</option>`).join('')}</select><input id="pp" type="password" placeholder="New password (10+)" aria-label="New password" style="flex:1;min-width:120px"><button class="primary" id="setpw">Set</button></div>
+  return `<div class="card"><h2>Staff accounts</h2><div class="tw"><table data-t="users"><tr><th>Username</th><th data-f>Role</th><th data-f>School</th><th>Classes</th><th>Created</th><th data-f>Status</th><th></th></tr>${D.users.map(u=>`<tr class="${u.active?'':'off'}"><td>${esc(u.username)}</td><td data-fv="${u.role}">${u.role==='sudo'?'<span class="pill" data-is="s76">sudo</span>':'facilitator'}</td><td>${esc(u.school||'')}</td><td>${D.groups.filter(g=>g.owner===u.username).length}</td><td data-v="${esc(u.created_at)}">${when(u.created_at)}</td><td>${u.active?'<span class="good">Active</span>':'<span class="bad">Switched off</span>'}</td><td>${u.username===ME.username?'<span class="muted">you</span>':`<button class="mini tog" data-u="${esc(u.username)}" data-a="${u.active?0:1}">${u.active?'Switch off':'Switch on'}</button>`}</td></tr>`).join('')}</table></div>
+    <h2 data-is="s77">Reset a password</h2>
+    <div class="row"><select id="pu" aria-label="Account to reset the password for" data-is="s78">${D.users.map(u=>`<option>${esc(u.username)}</option>`).join('')}</select><input id="pp" type="password" placeholder="New password (10+)" aria-label="New password" data-is="s79"><button class="primary" id="setpw">Set</button></div>
     ${smsg&&smsg.k==='u'?`<p class="${smsg.ok?'good':'bad'}">${esc(smsg.t)}</p>`:''}
     <p class="muted">A new password logs them out everywhere. Tell them the new one in person or by phone. Switching an account off stops them logging in; their classes and results stay.</p>
-    <h2 style="margin-top:14px">Add a facilitator</h2>
-    <div class="row"><input id="nu" placeholder="Username" aria-label="Username" style="flex:1;min-width:120px"><input id="np" type="password" placeholder="Password (10+)" aria-label="Password" style="flex:1;min-width:120px"><input id="ns" placeholder="School" aria-label="School" style="flex:1;min-width:120px"><button class="primary" id="addu">Add</button></div>
+    <h2 data-is="s77">Add a facilitator</h2>
+    <div class="row"><input id="nu" placeholder="Username" aria-label="Username" data-is="s79"><input id="np" type="password" placeholder="Password (10+)" aria-label="Password" data-is="s79"><input id="ns" placeholder="School" aria-label="School" data-is="s79"><button class="primary" id="addu">Add</button></div>
     ${umsg?`<p class="${umsg.ok?'good':'bad'}">${esc(umsg.t)}</p>`:''}
     <p class="muted">They log in on the Facilitator page and create their own classes from templates. Sudo: <code>python3 server.py add-sudo NAME</code></p></div>`;
 }
@@ -155,7 +155,7 @@ function impactStats(runs){
 function impact(){
   const all=impactStats(D.runs);
   const rows=Object.keys(GN).map(g=>Object.assign({g},impactStats(D.runs.filter(r=>r.game===g))));
-  const k=(v,l,sub)=>`<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div>${sub?`<div class="l" style="margin-top:4px">${sub}</div>`:''}</div>`;
+  const k=(v,l,sub)=>`<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div>${sub?`<div class="l" data-is="s33">${sub}</div>`:''}</div>`;
   return `<div class="card"><h2>📈 Learning impact</h2><p class="sub">First try against latest try for every player who played a game more than once, plus quiz scores before and after playing.</p>
     <div class="big3">
       ${k(all.qN?`${r0(all.qPre)}% → ${r0(all.qPost)}%`:'–','Quiz score before → after playing',all.qN?`${sgn(all.qPost-all.qPre,' pts')} over ${all.qN} games`:'')}
@@ -181,29 +181,29 @@ function stuck(){
   const EV={};
   D.runs.filter(r=>r.game==='budget-year'&&r.data.ev).forEach(r=>Object.entries(r.data.ev).forEach(([id,L])=>{ const o=EV[id]||(EV[id]={id,t:(r.data.evT&&r.data.evT[id])||id,seen:0,wrong:0}); o.seen+=L[0]||0; o.wrong+=L[1]||0; }));
   const evs=Object.values(EV).filter(e=>e.seen>=1).sort((a,b)=>b.wrong/b.seen-a.wrong/a.seen);
-  const meter=v=>`<span class="meter"><i style="width:${Math.max(0,Math.min(100,v))}%"></i></span>${Math.round(v)}%`;
+  const meter=v=>`<span class="meter"><i data-sv="width:${Math.max(0,Math.min(100,v))}%"></i></span>${Math.round(v)}%`;
   return `<div class="card"><h2>🧩 Where learners get stuck</h2><p class="sub">Use this to decide what to teach next and which parts of the games need work.</p>
     <h3>Predictions: what learners guessed before playing</h3>
     ${predTable()}
     <h3>Quiz questions most missed</h3>
-    ${qs.length?`<div class="tw" style="max-height:340px"><table data-t="quizq"><tr><th data-f>Game</th><th>Question</th><th>Answered</th><th>Wrong before</th><th>Wrong after</th></tr>
-      ${qs.map(o=>`<tr><td>${GN[o.g]||o.g}</td><td style="white-space:normal;min-width:260px">${esc(o.q)}</td><td>${o.n}</td><td data-v="${o.pre/o.n*100}">${meter(o.pre/o.n*100)}</td><td data-v="${o.post/o.n*100}">${meter(o.post/o.n*100)}</td></tr>`).join('')}</table></div>`:'<p class="muted">No quiz answers recorded yet in this date range. They are saved from now on for Budget, The Year and Scam Spotter.</p>'}
+    ${qs.length?`<div class="tw" data-is="s80"><table data-t="quizq"><tr><th data-f>Game</th><th>Question</th><th>Answered</th><th>Wrong before</th><th>Wrong after</th></tr>
+      ${qs.map(o=>`<tr><td>${GN[o.g]||o.g}</td><td data-is="s81">${esc(o.q)}</td><td>${o.n}</td><td data-v="${o.pre/o.n*100}">${meter(o.pre/o.n*100)}</td><td data-v="${o.post/o.n*100}">${meter(o.post/o.n*100)}</td></tr>`).join('')}</table></div>`:'<p class="muted">No quiz answers recorded yet in this date range. They are saved from now on for Budget, The Year and Scam Spotter.</p>'}
     <div class="cols"><div><h3>Scams that fool players (Scam Spotter)</h3>
-      ${scams.length?`<div class="tw" style="max-height:300px"><table data-t="scams"><tr><th>Message from</th><th>Times fooled</th><th>Share of games</th></tr>${scams.map(([f,n])=>`<tr><td>${esc(f)}</td><td>${n}</td><td data-v="${n/ss.length*100}">${meter(n/ss.length*100)}</td></tr>`).join('')}</table></div>`:'<p class="muted">No missed scams yet.</p>'}</div>
+      ${scams.length?`<div class="tw" data-is="s82"><table data-t="scams"><tr><th>Message from</th><th>Times fooled</th><th>Share of games</th></tr>${scams.map(([f,n])=>`<tr><td>${esc(f)}</td><td>${n}</td><td data-v="${n/ss.length*100}">${meter(n/ss.length*100)}</td></tr>`).join('')}</table></div>`:'<p class="muted">No missed scams yet.</p>'}</div>
     <div><h3>The Year: decisions most often got wrong</h3>
-      ${evs.length?`<div class="tw" style="max-height:300px"><table data-t="decisions"><tr><th>Situation</th><th>Times seen</th><th>Not the smart choice</th></tr>${evs.map(e=>`<tr><td style="white-space:normal">${esc(e.t)}</td><td>${e.seen}</td><td data-v="${e.wrong/e.seen*100}">${meter(e.wrong/e.seen*100)}</td></tr>`).join('')}</table></div>`:'<p class="muted">No decisions recorded yet.</p>'}</div></div>
+      ${evs.length?`<div class="tw" data-is="s82"><table data-t="decisions"><tr><th>Situation</th><th>Times seen</th><th>Not the smart choice</th></tr>${evs.map(e=>`<tr><td data-is="s71">${esc(e.t)}</td><td>${e.seen}</td><td data-v="${e.wrong/e.seen*100}">${meter(e.wrong/e.seen*100)}</td></tr>`).join('')}</table></div>`:'<p class="muted">No decisions recorded yet.</p>'}</div></div>
     <h3>The Year: money health at the end of each month</h3>
-    ${yr.length?`<div class="mbars">${lvl.map((v,i)=>`<div class="${i===worst?'worst':''}" style="height:${v==null?0:Math.max(2,v)}%" title="${M[i]}: average health ${r0(v)}${drop[i].avg!=null?`, change ${Math.round(drop[i].avg)}, ${Math.round(drop[i].fell)}% of players lost health`:''}"><b>${r0(v)}</b><span>${M[i]}</span></div>`).join('')}</div>
+    ${yr.length?`<div class="mbars">${lvl.map((v,i)=>`<div class="${i===worst?'worst':''}" data-sv="height:${v==null?0:Math.max(2,v)}%" title="${M[i]}: average health ${r0(v)}${drop[i].avg!=null?`, change ${Math.round(drop[i].avg)}, ${Math.round(drop[i].fell)}% of players lost health`:''}"><b>${r0(v)}</b><span>${M[i]}</span></div>`).join('')}</div>
       <p class="muted">${worst>=0?`Biggest drop: <b class="bad">${M[worst]}</b> (average ${Math.round(drop[worst].avg)} health, ${Math.round(drop[worst].fell)}% of players lost health that month). `:''}Based on ${yr.length} finished years.</p>`:'<p class="muted">No finished years with monthly health yet. This is saved from now on.</p>'}
   </div>`;
 }
 function predTable(){
   const P=(D.learn&&D.learn.predict)||{}, Lr=window.FLLearn, ids=Object.keys(P);
   if(!ids.length||!Lr) return '<p class="muted">No predictions yet. Learners make one before each game and playground from now on.</p>';
-  const meterG=v=>`<span class="meter"><i style="width:${Math.max(0,Math.min(100,v))}%;background:var(--green)"></i></span>${Math.round(v)}%`;
-  return `<div class="tw" style="max-height:340px"><table data-t="predict"><tr><th data-f>Quest</th><th>Question</th><th>Guesses</th><th>Guessed right</th><th>Most common wrong guess</th></tr>
+  const meterG=v=>`<span class="meter"><i data-sv="width:${Math.max(0,Math.min(100,v))}%;background:var(--green)"></i></span>${Math.round(v)}%`;
+  return `<div class="tw" data-is="s80"><table data-t="predict"><tr><th data-f>Quest</th><th>Question</th><th>Guesses</th><th>Guessed right</th><th>Most common wrong guess</th></tr>
     ${ids.map(id=>{ const o=P[id], q=Lr.PREDICT[id]||{q:id,o:[]}, wrong=Object.entries(o.choices||{}).filter(([c])=>+c!==q.a).sort((a,b)=>b[1]-a[1])[0];
-      return `<tr><td>${esc((Lr.QUESTS[id]||{}).n||id)}</td><td style="white-space:normal;min-width:240px">${esc(q.q)}</td><td>${o.n}</td><td data-v="${o.right/o.n*100}">${meterG(o.right/o.n*100)}</td><td style="white-space:normal">${wrong?esc(q.o[+wrong[0]]||'?')+` <span class="muted">(${wrong[1]})</span>`:'–'}</td></tr>`; }).join('')}</table></div>`;
+      return `<tr><td>${esc((Lr.QUESTS[id]||{}).n||id)}</td><td data-is="s83">${esc(q.q)}</td><td>${o.n}</td><td data-v="${o.right/o.n*100}">${meterG(o.right/o.n*100)}</td><td data-is="s71">${wrong?esc(q.o[+wrong[0]]||'?')+` <span class="muted">(${wrong[1]})</span>`:'–'}</td></tr>`; }).join('')}</table></div>`;
 }
 /* ---------- 3. school and class comparison ---------- */
 function compare(){
@@ -228,16 +228,16 @@ function dropoff(){
   const quit={}; rows.forEach(r=>quit[r.game]=(quit[r.game]||0)+r.players);
   return `<div class="card"><h2>🚪 Drop-off: where players stop</h2><p class="sub">Players whose last visit to a game ended without finishing it, and the spot they left from. "Before the first save" means they opened the game and never got going.</p>
     <div class="kpis">${Object.keys(GN).map(g=>`<div class="kpi"><div class="v">${started[g]?pct(quit[g]||0,started[g]):'–'}</div><div class="l">${GN[g]}: didn't finish (${quit[g]||0} of ${started[g]||0})</div></div>`).join('')}</div>
-    ${rows.length?`<div class="tw" style="max-height:360px"><table data-t="dropoff" data-sort="2" data-dir="-1"><tr><th data-f>Game</th><th>Stopped at</th><th>Players</th><th>Share of starters</th></tr>
-      ${rows.map(r=>`<tr><td>${GN[r.game]||r.game}</td><td>${esc(r.where)}</td><td>${r.players}</td><td data-v="${r.of?r.players/r.of*100:0}"><span class="meter"><i style="width:${r.of?r.players/r.of*100:0}%"></i></span>${pct(r.players,r.of)}</td></tr>`).join('')}</table></div>`:'<p class="muted">Nobody has dropped out in this date range.</p>'}</div>`;
+    ${rows.length?`<div class="tw" data-is="s84"><table data-t="dropoff" data-sort="2" data-dir="-1"><tr><th data-f>Game</th><th>Stopped at</th><th>Players</th><th>Share of starters</th></tr>
+      ${rows.map(r=>`<tr><td>${GN[r.game]||r.game}</td><td>${esc(r.where)}</td><td>${r.players}</td><td data-v="${r.of?r.players/r.of*100:0}"><span class="meter"><i data-sv="width:${r.of?r.players/r.of*100:0}%"></i></span>${pct(r.players,r.of)}</td></tr>`).join('')}</table></div>`:'<p class="muted">Nobody has dropped out in this date range.</p>'}</div>`;
 }
 /* ---------- date range ---------- */
 function rangeBar(){
   const [f,t,label]=rangeDates();
   const b=(k,l)=>`<button data-r="${k}" class="${RANGE.p===k?'on':''}">${l}</button>`;
-  return `<div class="range"><b style="margin-right:4px">📅</b>${b('all','All time')}${b('today','Today')}${b('7','Last 7 days')}${b('30','Last 30 days')}${b('term','This term')}${b('custom','Custom')}
+  return `<div class="range"><b data-is="s85">📅</b>${b('all','All time')}${b('today','Today')}${b('7','Last 7 days')}${b('30','Last 30 days')}${b('term','This term')}${b('custom','Custom')}
     ${RANGE.p==='custom'?`<input type="date" id="rf" value="${esc(RANGE.from)}"> to <input type="date" id="rt" value="${esc(RANGE.to)}"><button id="rgo" class="primary mini">Apply</button>`:''}
-    <span class="muted" style="margin-left:auto">${f||t?`${label?label+': ':''}${f||'start'} → ${t||'today'}`:'Showing everything'}</span></div>`;
+    <span class="muted" data-is="s58">${f||t?`${label?label+': ':''}${f||'start'} → ${t||'today'}`:'Showing everything'}</span></div>`;
 }
 function dash(){
   return `<header><h1><img src="brand/icon.svg" alt="">Choko HQ</h1><div class="row"><span class="muted">${esc(ME.username)} (sudo)</span>

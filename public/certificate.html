@@ -2,36 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script src="choko-style.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Choko certificate</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
-<style>
-  @page{size:A4 landscape;margin:0}
-  *{box-sizing:border-box}
-  body{margin:0;background:#E9E4D8;font-family:Nunito,Arial,sans-serif;color:#14213D}
-  .bar{max-width:1100px;margin:14px auto;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-  .bar button,.bar a{font:inherit;font-weight:800;border:0;border-radius:12px;padding:10px 16px;background:#0D7F3F;color:#fff;cursor:pointer;text-decoration:none}
-  .bar a{background:#fff;color:#14213D}
-  .cert{width:297mm;height:210mm;margin:0 auto 30px;background:#FFF8EC;position:relative;padding:16mm 20mm;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.15)}
-  .frame{position:absolute;inset:8mm;border:3px solid #14213D;border-radius:6mm}
-  .frame:after{content:"";position:absolute;inset:3mm;border:1.5px solid #FFC233;border-radius:4mm}
-  .in{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:6mm 0}
-  .logo{height:15mm}
-  h1{font-family:"Baloo 2",Nunito,sans-serif;font-size:13mm;margin:0;letter-spacing:.02em}
-  .sub{font-size:5mm;color:#5A6378;margin:1mm 0 0}
-  .name{font-family:"Baloo 2",Nunito,sans-serif;font-size:17mm;line-height:1.05;margin:3mm 0 1mm;color:#0D7F3F;border-bottom:1.5px solid #14213D;padding:0 12mm 1mm}
-  .why{font-size:5.2mm;max-width:210mm;margin:0}
-  .lvl{display:inline-block;background:#14213D;color:#FFC233;font-weight:800;border-radius:99px;padding:1.5mm 6mm;font-size:5mm;margin-top:3mm}
-  .badges{display:flex;gap:3mm;justify-content:center;flex-wrap:wrap;font-size:8mm}
-  .badges span{display:flex;flex-direction:column;align-items:center;font-size:2.8mm;font-weight:800;width:24mm}
-  .badges span i{font-style:normal;font-size:9mm}
-  .foot{display:flex;justify-content:space-between;width:100%;align-items:flex-end;font-size:4mm;padding:0 8mm}
-  .sig{width:70mm;border-top:1.5px solid #14213D;padding-top:1.5mm}
-  .seal{width:30mm;height:30mm;border-radius:50%;background:#FFC233;display:grid;place-items:center;font-weight:900;font-size:4mm;border:2mm solid #14213D;transform:rotate(-8deg)}
-  @media print{body{background:#fff}.bar{display:none}.cert{box-shadow:none;margin:0}}
-  @media screen and (max-width:1150px){.cert{transform:scale(calc(100vw / 1180));transform-origin:top center;margin-bottom:calc(210mm * (100vw / 1180) - 210mm)}}
-</style>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="css/certificate.css">
 </head>
 <body>
 <div class="bar"><button id="printBtn">🖨 Print / save as PDF</button><a href="index.html" id="backLink">← Back</a></div>

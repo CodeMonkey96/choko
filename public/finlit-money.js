@@ -99,14 +99,14 @@ FL.walletHTML = (w, extraAssets=0, extraLabel="") => {
   return `<section class="card fl-wallet">
     <div class="fl-row">
       <div class="fl-stat"><div class="fl-lbl">❤️ ${T("Financial health")}</div><div class="fl-big">${h}<small>/100</small> <span class="fl-mood">${mood}</span></div>
-        <div class="fl-bar"><i style="width:${h}%;background:${col}"></i></div></div>
-      <div class="fl-stat"><div class="fl-lbl">📊 ${T("Credit score")}</div><div class="fl-big" style="color:${cc}">${w.credit}</div>
-        <div class="fl-bar"><i style="width:${(w.credit-300)/5.5}%;background:${cc}"></i></div></div>
+        <div class="fl-bar"><i data-sv="width:${h}%;background:${col}"></i></div></div>
+      <div class="fl-stat"><div class="fl-lbl">📊 ${T("Credit score")}</div><div class="fl-big" data-sv="color:${cc}">${w.credit}</div>
+        <div class="fl-bar"><i data-sv="width:${(w.credit-300)/5.5}%;background:${cc}"></i></div></div>
     </div>
-    <div class="fl-row" style="margin-top:10px">
+    <div class="fl-row" data-is="s35">
       <div class="fl-stat"><div class="fl-lbl">${T("Cash")}</div><div class="fl-big">${R(w.cash)}</div></div>
       ${extraLabel?`<div class="fl-stat"><div class="fl-lbl">${T(extraLabel)}</div><div class="fl-big">${R(extraAssets)}</div></div>`:""}
-      <div class="fl-stat"><div class="fl-lbl">${T("Debt")}</div><div class="fl-big" style="${debt>0?"color:var(--coral)":""}">${R(debt)}</div></div>
+      <div class="fl-stat"><div class="fl-lbl">${T("Debt")}</div><div class="fl-big" data-sv="${debt>0?"color:var(--coral)":""}">${R(debt)}</div></div>
     </div>
     ${w.debts.map(d=>`<div class="fl-debt">${d.lender}: you owe ${R(d.balance)} · ${R(d.instalment)} due each round</div>`).join("")}
     ${debt>0?`<button class="btn ghost" data-fl="repay">${T("Pay off debt now")}</button>`:""}

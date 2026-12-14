@@ -1,0 +1,15 @@
+/* Choko · brand.html page styles (moved out of the page so the CSP needs no unsafe-inline) */
+  body{background:#fff}
+  .wrap{max-width:900px}
+  .ver{border:1px solid #EEE;border-radius:20px;padding:22px;margin:18px 0;background:#fff}
+  .ver h2{margin-bottom:2px}
+  .lockup{background:#fff;display:flex;gap:28px;align-items:center;flex-wrap:wrap;padding:26px 6px}
+  .lockup img.logo{height:96px}
+  .icons{display:flex;gap:14px;align-items:flex-end}
+  .icons img{display:block}
+  .icons small{display:block;text-align:center;color:#888;font-size:.72rem;margin-top:4px}
+  .strip{display:grid;grid-template-columns:repeat(5,1fr);border-radius:14px;overflow:hidden;border:1px solid #EEE}
+  .sw{height:110px;display:flex;flex-direction:column;justify-content:flex-end;padding:10px;font-weight:800;font-size:.82rem}
+  .sw span{font-family:ui-monospace,Menlo,monospace;font-weight:600;font-size:.8rem;opacity:.9}
+  .mood{color:#666;font-size:.92rem}
+  @media(max-width:560px){.strip{grid-template-columns:repeat(5,1fr)}.sw{height:90px;padding:6px;font-size:.66rem}.sw span{font-size:.62rem}}

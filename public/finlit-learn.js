@@ -138,7 +138,7 @@ const css=`
 .tl-bub .more{font:inherit;font-weight:800;border:0;background:#F3EEE3;border-radius:10px;padding:6px 10px;margin-top:8px;cursor:pointer}
 @media print{.tl-ask,.tl-bub{display:none}}
 @media (prefers-reduced-motion:reduce){.tl-star,.tl-bub{animation:none}}`;
-function addCss(){ if(document.getElementById("tl-css")) return; const s=document.createElement("style"); s.id="tl-css"; s.textContent=css; document.head.appendChild(s); }
+function addCss(){ (window.ChokoCSS?ChokoCSS.add:(i,c)=>{const s=document.createElement("style");s.textContent=c;document.head.appendChild(s);})("tl-css",css); }
 
 /* ---------------- tiny modal ---------------- */
 function modal(html,bind){
@@ -193,7 +193,7 @@ L.getPrediction=id=>{ try{ return JSON.parse(sessionStorage.getItem("tl_pred_"+i
 L.sumUp=async(id,extra)=>{
   const P_=L.PREDICT[id]||{}, T=Object.assign({},P_,L.PG_TEXT[id]||{},extra||{}), pred=L.getPrediction(id);
   const q=L.QUESTS[id]||{n:id};
-  const res=pred&&P_.o?`<div class="tl-res ${pred.choice===P_.a?"ok":"no"}">${pred.choice===P_.a?"✓ Your prediction was right!":"Your guess: "+esc(P_.o[pred.choice])}<br><span style="font-weight:600">${esc(T.ans||("The answer: "+P_.o[P_.a]))}</span></div>`:"";
+  const res=pred&&P_.o?`<div class="tl-res ${pred.choice===P_.a?"ok":"no"}">${pred.choice===P_.a?"✓ Your prediction was right!":"Your guess: "+esc(P_.o[pred.choice])}<br><span data-is="s31">${esc(T.ans||("The answer: "+P_.o[P_.a]))}</span></div>`:"";
   const firstStar=!local().done.includes(id);
   L.markDone(id);
   if(q.type==="playground") log("quest","",{quest:id});
@@ -202,7 +202,7 @@ L.sumUp=async(id,extra)=>{
     ${T.remember?`<div class="tl-rem"><small>Just remember this</small>${esc(T.remember)}</div>`:""}
     ${T.idea?`<details class="tl-idea"><summary>💡 The idea behind it</summary><p>${esc(T.idea)}</p></details>`:""}
     <div class="tl-note"><label for="tl-note">📓 What did you find out? (saved in your money notebook)</label><textarea id="tl-note" maxlength="600" placeholder="e.g. I'll check the price per GB before buying data"></textarea></div>
-    <div class="tl-btns"><a class="tl-btn" href="map.html" style="text-decoration:none">🗺️ Quest map</a><button class="tl-btn primary" id="tl-ok">Save & close</button></div>`,
+    <div class="tl-btns"><a class="tl-btn" href="map.html" data-is="s32">🗺️ Quest map</a><button class="tl-btn primary" id="tl-ok">Save & close</button></div>`,
     (box,done)=>{ box.querySelector("#tl-ok").onclick=()=>{ const t=box.querySelector("#tl-note").value.trim(); if(t) L.addNote(id,t); done(true); }; });
   try{ sessionStorage.removeItem("tl_pred_"+id); }catch(e){}
 };
@@ -213,7 +213,7 @@ L.mountGuide=(id)=>{
   let i=0, bub=null;
   const b=document.createElement("button"); b.className="tl-ask"; b.innerHTML=`<img src="${L.GUIDE_IMG}" alt="">Ask ${L.GUIDE}`; b.setAttribute("aria-label","Ask "+L.GUIDE+" for a hint");
   const show=()=>{ if(bub) bub.remove(); bub=document.createElement("div"); bub.className="tl-bub";
-    bub.innerHTML=`<button class="x" aria-label="Close">×</button><b>${L.GUIDE}'s tip ${i+1}/${tips.length}</b><div style="margin-top:4px">${esc(tips[i])}</div><button class="more">Another tip</button><div class="tl-skip" style="text-align:left">Hints are free. You never lose points.</div>`;
+    bub.innerHTML=`<button class="x" aria-label="Close">×</button><b>${L.GUIDE}'s tip ${i+1}/${tips.length}</b><div data-is="s33">${esc(tips[i])}</div><button class="more">Another tip</button><div class="tl-skip" data-is="s34">Hints are free. You never lose points.</div>`;
     document.body.appendChild(bub);
     bub.querySelector(".x").onclick=()=>{ bub.remove(); bub=null; };
     bub.querySelector(".more").onclick=()=>{ i=(i+1)%tips.length; show(); };

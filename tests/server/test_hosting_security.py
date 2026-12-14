@@ -192,3 +192,30 @@ class RenameUserTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class BrowserPolicyTest(unittest.TestCase):
+    """ZAP findings (Dec 2026): the CSP must not need 'unsafe-inline' for styles, and pages must not pull
+    CSS from third parties (no Subresource Integrity possible for Google Fonts). Keep it that way."""
+    PUBLIC = os.path.join(os.path.dirname(__file__), "..", "..", "public")
+
+    def files(self):
+        for root, _, names in os.walk(self.PUBLIC):
+            for n in names:
+                if n.endswith((".html", ".js", ".css")):
+                    p = os.path.join(root, n)
+                    with open(p, encoding="utf-8") as f:
+                        yield os.path.relpath(p, self.PUBLIC), f.read()
+
+    def test_csp_has_no_unsafe_inline_or_third_party_hosts(self):
+        self.assertNotIn("unsafe-inline", server.CSP)
+        self.assertNotIn("https:", server.CSP)
+
+    def test_no_inline_styles_in_pages_or_scripts(self):
+        import re
+        bad = [p for p, s in self.files() if p != "choko-style.js" and
+               (re.search(r"\sstyle=\\?[\"']", s) or re.search(r"<style[\s>]", s) or 'setAttribute("style"' in s)]
+        self.assertEqual(bad, [], "use a class, data-is / data-sv (see choko-style.js) or ChokoCSS.add instead")
+
+    def test_no_google_fonts(self):
+        self.assertEqual([p for p, s in self.files() if "fonts.googleapis.com" in s or "fonts.gstatic.com" in s], [])

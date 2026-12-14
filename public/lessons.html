@@ -2,42 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script src="choko-style.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Teacher lesson packs – Choko</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="finlit-games.css">
-<style>
-  .wrap{max-width:900px}
-  .toc{display:flex;gap:8px;flex-wrap:wrap}
-  .toc a{background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:800;text-decoration:none;color:var(--ink)}
-  .pack{background:#fff;border-radius:18px;padding:22px;margin:16px 0;box-shadow:0 2px 0 var(--line)}
-  .pack h2{font-size:1.7rem;margin:0}
-  .meta{color:var(--muted);margin:4px 0 12px}
-  table{width:100%;border-collapse:collapse;font-size:.92rem;margin:8px 0 14px}
-  th,td{border:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
-  th{background:#FBF7EF}
-  .flow li{margin:6px 0}
-  .flow b{display:inline-block;min-width:150px}
-  .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-  @media(max-width:700px){.cols{grid-template-columns:1fr}}
-  .cols div{background:#FBF7EF;border-radius:12px;padding:10px}
-  .cols h4{margin:0 0 6px}
-  .cols ul{margin:0;padding-left:18px}
-  .vocab span{display:inline-block;background:#E2F3E8;border-radius:99px;padding:3px 10px;margin:3px;font-weight:700;font-size:.85rem}
-  .ws{border:2px dashed var(--line);border-radius:12px;padding:12px;margin:8px 0}
-  .ws table td{height:26px}
-  .note{background:#FFF8E1;border-radius:12px;padding:10px 12px;font-size:.9rem}
-  .printbtn{float:right}
-  @media print{
-    body{background:#fff;font-size:11pt}
-    .fln-btn,.fln-back,.fln-menu,.fln-shade,.noprint,.printbtn{display:none!important}
-    .pack{box-shadow:none;border:0;padding:0;margin:0;page-break-after:always}
-    .pack:last-of-type{page-break-after:auto}
-    body.only .pack:not(.show){display:none}
-  }
-</style>
+<link rel="stylesheet" href="css/lessons.css">
 </head>
 <body>
 <div class="wrap">
@@ -46,7 +17,7 @@
     <p>One ready-to-teach lesson per game (about 45–60 minutes), mapped to CAPS: <b>Life Skills</b> (Grade 4–6, Personal and Social Well-being), <b>Economic and Management Sciences</b> (Grade 7–9, Financial literacy and The economy) and <b>Life Orientation</b> (Grade 10–12). Print one game or the whole pack.</p>
     <p class="note">The CAPS links are at topic level. Check them against your school's current Annual Teaching Plan, which can move topics between terms.</p>
     <div class="toc" id="toc"></div>
-    <p style="margin-top:12px"><button class="btn primary" id="printAll">🖨 Print the whole pack</button></p>
+    <p data-is="s6"><button class="btn primary" id="printAll">🖨 Print the whole pack</button></p>
   </section>
   <div id="packs"></div>
 </div>

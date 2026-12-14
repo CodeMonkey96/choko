@@ -1,0 +1,4 @@
+/* Choko fonts (Baloo 2, Nunito, Inter), served from this server so pages need nothing from Google.
+   This placeholder means the font files have not been downloaded yet; pages fall back to system fonts.
+   Run once from the project folder:   python3 tools/fetch_fonts.py
+   That downloads the .woff2 files into public/fonts/ and rewrites this file. */

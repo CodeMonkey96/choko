@@ -112,7 +112,7 @@ function render(){
       <div class="sipho"><span class="ic">🤑</span><p>${T("Meanwhile <b>Spend-it Sipho</b> ended the year owing {0}.",`<b class="down">${R(S.sipho)}</b>`)}</p></div>
       ${W.sharkUsed?`<p class="fb bad">You borrowed from a mashonisa. In real life that debt can follow you for years. Next time, try building an emergency fund first.</p>`:""}
       ${S.cards.size<S.prods.length?`<p class="muted">🔒 ${S.prods.length-S.cards.size} product cards still to collect…</p>`:`<p class="fb good">🏆 Full collection!</p>`}
-      <button class="btn primary" id="again">${T("Play again")}</button>${S.level!=="senior"?`<button class="btn" id="up">${T("Try the next level ⬆️")}</button>`:""}<a class="btn ghost" href="index.html" style="text-decoration:none;display:inline-block">${T("All games")}</a></section>`;
+      <button class="btn primary" id="again">${T("Play again")}</button>${S.level!=="senior"?`<button class="btn" id="up">${T("Try the next level ⬆️")}</button>`:""}<a class="btn ghost" href="index.html" data-is="s38">${T("All games")}</a></section>`;
     document.getElementById("again").onclick=()=>start(S.level,S.name);
     const up=document.getElementById("up"); if(up) up.onclick=()=>{ const nx=S.level==="junior"?"middle":"senior"; if(window.FinLitTheme) FinLitTheme.set(nx); start(nx,S.name); };
     FL.bind(app,()=>W,render);
@@ -124,7 +124,7 @@ function render(){
   else if (S.fb){
     body=`<div class="fb ${S.fb.cls} fade">${S.fb.msg}</div><button class="btn primary" id="next">${S.round>=S.deck.length?T("See results"):T("Next month →")}</button>`;
   } else {
-    body=`<div class="fl-row" style="align-items:center"><span class="event-ic">${e.ic}</span><h2 style="flex:1">${T(e.t)}</h2></div>
+    body=`<div class="fl-row" data-is="s39"><span class="event-ic">${e.ic}</span><h2 data-is="s40">${T(e.t)}</h2></div>
       ${e.cash?`<p class="muted">${e.cash>0?"💰 "+T("Money in"):"💸 "+T("Money out")}: ${R(Math.abs(e.cash*L.scale))}</p>`:""}
       ${L.hints?`<p class="muted">${T("💡 Is this a need, a want, or a long-term goal? Tap a card.")}</p>`:""}
       <div class="prods">${S.prods.map(p=>`<button class="prod" data-p="${p}"><span class="ic">${PRODUCTS[p].ic}</span> <b>${T(PRODUCTS[p].n)}</b>
@@ -134,7 +134,7 @@ function render(){
     `<section class="card"><span class="tag">${T("Month {0} of {1}",Math.min(S.round+(S.fb?0:1),S.deck.length),S.deck.length)}</span><span class="tag">${L.label} · ${T(FL.DIFF[S.diff||"easy"].label)}</span>${S.streak>=2?`<span class="tag">🔥 Streak ${S.streak}</span>`:""}
     ${body}</section>
     <section class="card"><div class="fl-lbl">${T("Product cards")}</div><div class="cards">${S.prods.map(p=>`<span class="${S.cards.has(p)?"got":""}">${PRODUCTS[p].ic} ${T(PRODUCTS[p].n)}</span>`).join("")}</div>
-    <div class="sipho" style="margin-top:8px"><span class="ic">🤑</span><p class="muted">${T("Rival: <b>Spend-it Sipho</b> owes {0} and counting…",R(S.sipho))}</p></div></section>`;
+    <div class="sipho" data-is="s41"><span class="ic">🤑</span><p class="muted">${T("Rival: <b>Spend-it Sipho</b> owes {0} and counting…",R(S.sipho))}</p></div></section>`;
   app.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>choose(b.dataset.p));
   const n=document.getElementById("next"); if(n) n.onclick=next;
   FL.bind(app,()=>W,render,()=>{ S.need=0; });

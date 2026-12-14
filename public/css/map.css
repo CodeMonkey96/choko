@@ -1,0 +1,26 @@
+/* Choko · map.html page styles (moved out of the page so the CSP needs no unsafe-inline) */
+  .stars{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .stars .big{font-family:"Baloo 2";font-weight:800;font-size:2.4rem;line-height:1}
+  .bar{flex:1;min-width:160px;height:14px;border-radius:99px;background:#F1EADC;overflow:hidden}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,#FFC233,#12A150)}
+  .course{background:#14213D;color:#FFF8EC;border-radius:18px;padding:14px 16px;margin-bottom:14px}
+  .course small{color:#FFC233;font-weight:800;text-transform:uppercase;font-size:.7rem;letter-spacing:.06em}
+  .course h2{margin:2px 0 4px;color:#fff}
+  .hall{margin:18px 0 6px;display:flex;align-items:center;gap:8px}
+  .hall h2{margin:0;font-size:1.15rem}
+  .path{position:relative;display:grid;gap:10px;padding-left:26px}
+  .path::before{content:"";position:absolute;left:10px;top:8px;bottom:8px;width:4px;border-radius:4px;background:repeating-linear-gradient(#E4DCCB 0 8px,transparent 8px 14px)}
+  .stop{position:relative;display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--ink);background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 2px 0 var(--line);border:2px solid transparent}
+  .stop:hover{border-color:var(--good)}
+  .stop::before{content:"";position:absolute;left:-22px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:#fff;border:3px solid #E4DCCB}
+  .stop.done::before{background:#FFC233;border-color:#FFC233}
+  .stop.focus{border-color:#FFC233;background:#FFFBEF}
+  .stop .ic{font-size:1.8rem;flex:none}
+  .stop h3{margin:0;font-size:1.05rem}
+  .stop .kind{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .stop .st{margin-left:auto;font-size:1.5rem;flex:none}
+  .pill{display:inline-block;font-size:.68rem;font-weight:800;padding:2px 8px;border-radius:99px;background:#FFC233;color:#3a2a00;margin-left:6px;vertical-align:middle}
+  .note{border-left:4px solid #12A150;background:#fff;border-radius:12px;padding:10px 12px;margin:8px 0}
+  .note small{color:var(--muted);font-weight:700}
+  .edu{font-size:.8rem;color:var(--muted);text-align:center;margin-top:18px}
+  .cert{background:linear-gradient(135deg,#FFF4D1,#E9F7EF);border:2px solid #FFC233}

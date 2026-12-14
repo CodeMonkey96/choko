@@ -10,7 +10,7 @@ async function api(path,opt){ const r=await fetch(path,Object.assign({credential
 let PFOR="", PBY="", G,RUNS,SUM,school=new URLSearchParams(location.search).get("school")||"";
 async function load(){ G=await api("/api/groups"); RUNS=(await api("/api/runs")).runs; SUM=await api("/api/staff/summary"); }
 function login(msg){
-  app.innerHTML=`<div class="login"><h1>Choko pilot report</h1><p>Log in with your facilitator account.</p><input id="u" placeholder="Username" aria-label="Username"><input id="p" type="password" placeholder="Password" aria-label="Password">${msg?`<p style="color:#C2410C;font-weight:800">${msg}</p>`:""}<button id="go">Log in</button></div>`;
+  app.innerHTML=`<div class="login"><h1>Choko pilot report</h1><p>Log in with your facilitator account.</p><input id="u" placeholder="Username" aria-label="Username"><input id="p" type="password" placeholder="Password" aria-label="Password">${msg?`<p data-is="s127">${msg}</p>`:""}<button id="go">Log in</button></div>`;
   const go=async()=>{ try{ await ChokoLogin(document.getElementById("u").value.trim(),document.getElementById("p").value); await load(); draw(); }catch(e){ login(e.status===429?"Too many tries. Wait a few minutes.":e.status===0?"":/code|expired/.test(e.message)?e.message:"Wrong username or password."); } };
   document.getElementById("go").onclick=go; document.getElementById("p").onkeydown=e=>{ if(e.key==="Enter") go(); };
 }
@@ -38,33 +38,33 @@ function draw(){
   const scF=avg(scam.map(a=>a[0].data.acc)), scL=avg(scam.map(a=>a[a.length-1].data.acc));
   const goalRuns=runs.filter(r=>r.game==="budget-month"), goalRate=pct(goalRuns.filter(r=>r.data.goal).length,goalRuns.length);
   const badges=players.reduce((a,p)=>a+(p.badges||0),0);
-  const d=(a,b,unit="",good="up")=>{ if(a==null||b==null) return '<span style="color:#5A6378">not enough data yet</span>'; const diff=b-a; const cls=(diff>=0)===(good==="up")?"up":"down"; return `${Math.round(a)}${unit} → <b class="${cls}">${Math.round(b)}${unit}</b> <span class="${cls}">(${diff>=0?"+":""}${Math.round(diff)}${unit})</span>`; };
+  const d=(a,b,unit="",good="up")=>{ if(a==null||b==null) return '<span data-is="s23">not enough data yet</span>'; const diff=b-a; const cls=(diff>=0)===(good==="up")?"up":"down"; return `${Math.round(a)}${unit} → <b class="${cls}">${Math.round(b)}${unit}</b> <span class="${cls}">(${diff>=0?"+":""}${Math.round(diff)}${unit})</span>`; };
   const gain=pre!=null?Math.round((post-pre)/5*100):null;
   const lead=q.length?`After playing, learners' quiz scores rose from <b>${Math.round(pre/5*100)}%</b> to <b>${Math.round(post/5*100)}%</b>${gain>0?` (+${gain} percentage points)`:""}, and <b>${pct(improved,q.length)}%</b> of quiz attempts improved.`:`Learners have started playing. Quiz results appear once they finish Budget, The Year or Scam Spotter.`;
   app.innerHTML=`<div class="bar"><select id="sch"><option value="">All my classes</option>${schools.map(s=>`<option ${s===school?"selected":""}>${esc(s)}</option>`).join("")}</select>
     <button id="printBtn">🖨 Print / save as PDF</button><span id="pmsg" class="pmsg"></span><a href="facilitator.html">← Facilitator</a></div>
   <div class="page">
     <header><div><img src="brand/logo.svg" alt="Choko"><h1>Pilot results: ${esc(school||"all classes")}</h1>
-      <div style="color:#5A6378">${fmt(dates[0])} – ${fmt(dates[dates.length-1])} · ${codes.length} class${codes.length===1?"":"es"}</div></div>
+      <div data-is="s23">${fmt(dates[0])} – ${fmt(dates[dates.length-1])} · ${codes.length} class${codes.length===1?"":"es"}</div></div>
       <div class="meta"><label>Prepared for: <input class="who" id="pfor" placeholder="e.g. Absa" value="${esc(PFOR)}"></label><br><label>Prepared by: <input class="who" id="pby" placeholder="Your name" value="${esc(PBY)}"></label><br>${fmt(new Date().toISOString())}</div></header>
     <p class="lead">${lead}</p>
     <div class="kpis">${[["Learners",players.length],["Games finished",runs.length],["Games opened",opens],["Finish rate",pct(runs.length,opens)+"%"],["Hours played",hours.toFixed(1)],["Badges earned",badges]].map(k=>`<div class="kpi"><b>${k[1]}</b><span>${k[0]}</span></div>`).join("")}</div>
     <div class="two">
       <div><h2>🧠 Knowledge: warm-up vs final quiz</h2>
-        ${learn.length?`<div class="bars">${learn.map(x=>`<div class="r"><span>${GN[x.g]}</span><span class="t"><i style="width:${x.pre/5*100}%;background:#C9D3E6"></i><i style="width:${x.post/5*100}%;background:#12A150"></i></span><span class="v">${Math.round(x.pre/5*100)}% → ${Math.round(x.post/5*100)}%</span></div>`).join("")}</div>
-        <div class="legend"><i style="background:#C9D3E6"></i>Warm-up<i style="background:#12A150"></i>Final quiz</div>`:'<p style="color:#5A6378">No quiz results yet.</p>'}</div>
+        ${learn.length?`<div class="bars">${learn.map(x=>`<div class="r"><span>${GN[x.g]}</span><span class="t"><i data-sv="width:${x.pre/5*100}%;background:#C9D3E6"></i><i data-sv="width:${x.post/5*100}%;background:#12A150"></i></span><span class="v">${Math.round(x.pre/5*100)}% → ${Math.round(x.post/5*100)}%</span></div>`).join("")}</div>
+        <div class="legend"><i data-is="s50"></i>Warm-up<i data-is="s51"></i>Final quiz</div>`:'<p data-is="s23">No quiz results yet.</p>'}</div>
       <div><h2>🎮 Engagement by game</h2><div class="bars">${Object.keys(GN).map(g=>{ const o=SUM.funnel.filter(f=>codes.includes(f.group_code)&&f.game===g).reduce((a,f)=>a+f.opens,0), f=runs.filter(r=>r.game===g).length, mx=Math.max(1,...Object.keys(GN).map(x=>SUM.funnel.filter(y=>codes.includes(y.group_code)&&y.game===x).reduce((a,y)=>a+y.opens,0)));
-        return `<div class="r"><span>${GN[g]}</span><span class="t"><i style="width:${o/mx*100}%;background:#C9D3E6"></i><i style="width:${f/mx*100}%;background:#14213D"></i></span><span class="v">${o} / ${f}</span></div>`; }).join("")}</div>
-        <div class="legend"><i style="background:#C9D3E6"></i>Opened<i style="background:#14213D"></i>Finished</div></div>
+        return `<div class="r"><span>${GN[g]}</span><span class="t"><i data-sv="width:${o/mx*100}%;background:#C9D3E6"></i><i data-sv="width:${f/mx*100}%;background:#14213D"></i></span><span class="v">${o} / ${f}</span></div>`; }).join("")}</div>
+        <div class="legend"><i data-is="s50"></i>Opened<i data-is="s52"></i>Finished</div></div>
     </div>
-    <h2>📈 Behaviour change <span style="font-weight:600;color:#5A6378;font-size:12px">(${multi.length} learners who finished 2+ games: their first vs latest game)</span></h2>
+    <h2>📈 Behaviour change <span data-is="s128">(${multi.length} learners who finished 2+ games: their first vs latest game)</span></h2>
     <div class="chg">
       <div>❤️ Financial health<br>${d(H.first,H.last)}</div>
       <div>📊 Credit score<br>${d(C.first,C.last)}</div>
       <div>🦈 Borrowed from a loan shark<br>${multi.length?d(shF,shL,"%","down"):d(null,null)}</div>
       <div>🕵️ Scam-spotting accuracy<br>${d(scF,scL,"%")}</div>
     </div>
-    <p style="margin:3mm 0 0">🎯 <b>${goalRate}%</b> of Budget games reached the savings goal${goalRuns.length?` (${goalRuns.length} games)`:""}. · 🔁 <b>${players.filter(p=>p.finishes>=2).length}</b> learners came back for more than one game. · 💾 <b>${players.reduce((a,p)=>a+p.exits,0)}</b> games were saved and continued later.</p>
+    <p data-is="s129">🎯 <b>${goalRate}%</b> of Budget games reached the savings goal${goalRuns.length?` (${goalRuns.length} games)`:""}. · 🔁 <b>${players.filter(p=>p.finishes>=2).length}</b> learners came back for more than one game. · 💾 <b>${players.reduce((a,p)=>a+p.exits,0)}</b> games were saved and continued later.</p>
     <h2>💬 What teachers and learners said</h2>
     <div class="quote" contenteditable="true">Click here to add a quote from a teacher or learner before printing.</div>
     <div class="foot">Source: Choko app records. Learners are identified by first name only. Results are from in-game choices and quizzes, not formal assessments. Health and credit are game measures that model real money habits. Choko games use made-up companies and products; nothing here is financial advice.</div>

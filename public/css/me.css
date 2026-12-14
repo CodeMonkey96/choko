@@ -1,0 +1,17 @@
+/* Choko · me.html page styles (moved out of the page so the CSP needs no unsafe-inline) */
+  .hero{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  .ring{--p:0;width:110px;height:110px;border-radius:50%;background:conic-gradient(var(--good) calc(var(--p)*1%),#F0E6D2 0);display:grid;place-items:center;flex:none}
+  .ring div{width:88px;height:88px;border-radius:50%;background:#fff;display:grid;place-items:center;text-align:center}
+  .ring b{font-family:"Baloo 2";font-size:2rem;line-height:1}
+  .ring small{display:block;font-size:.7rem;color:var(--muted);font-weight:800}
+  .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+  .badge{border:2px solid var(--line);border-radius:16px;padding:12px;text-align:center;background:#fff}
+  .badge .ic{font-size:2rem;filter:grayscale(1);opacity:.35}
+  .badge.got{border-color:var(--sun);background:#FFF8E1}
+  .badge.got .ic{filter:none;opacity:1}
+  .badge b{display:block;font-size:.9rem;margin-top:4px}
+  .badge span{display:block;font-size:.75rem;color:var(--muted)}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+  .stats div{background:#FBF7EF;border-radius:14px;padding:10px}
+  .stats b{font-family:"Baloo 2";font-size:1.6rem;display:block}
+  .gl{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}

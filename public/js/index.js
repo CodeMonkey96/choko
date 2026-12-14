@@ -24,8 +24,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function hasSave(g){ if(g.id==='budget-year'){ try{ return !!localStorage.getItem('moneymoves_year_save_v2'); }catch(e){ return false; } } return P.hasSave(g.id); }
 
 function view(){
-  if(step==='code') return `<h1>${T('Welcome to Choko!')}</h1><p class="muted">${T('Money games for South African learners.')}</p><p class="muted" style="font-size:.8rem">${T("For learning only. Not financial advice.")}</p>
-    <p class="muted" style="margin:10px 0 0">🌍 ${T('Language')}</p>${FLI18N.picker()}
+  if(step==='code') return `<h1>${T('Welcome to Choko!')}</h1><p class="muted">${T('Money games for South African learners.')}</p><p class="muted" data-is="s67">${T("For learning only. Not financial advice.")}</p>
+    <p class="muted" data-is="s86">🌍 ${T('Language')}</p>${FLI18N.picker()}
     <div class="step"><div class="dots"><i class="on"></i><i></i></div><h2>${T('Enter your game code')}</h2>
     <p class="muted">${T('Your teacher or facilitator will give it to you.')}</p>
     <input class="code" id="code" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="e.g. FIN89" aria-label="${T('Game code')}" value="${esc(codeVal)}">
@@ -37,7 +37,7 @@ function view(){
       <label>${T('Grade')}<select id="grade"><option value="">–</option>${(GRADES[group.age]||[]).map(g=>`<option value="${g}" ${String(g)===pinGrade?'selected':''}>${g}</option>`).join('')}</select></label>
       <label>${T('Age')}<select id="ageY"><option value="">–</option>${Array.from({length:AGE_MAX-AGE_MIN+1},(_,i)=>AGE_MIN+i).map(a=>`<option value="${a}" ${String(a)===pinAge?'selected':''}>${a}</option>`).join('')}</select></label></div>
     ${err?`<p class="err">${err}</p>`:''}<button class="go" id="goName">${T("Let's play →")}</button>
-    <p style="text-align:center;margin-top:10px"><button class="link" id="backCode">${T('← Different code')}</button></p></div>`;
+    <p data-is="s87"><button class="link" id="backCode">${T('← Different code')}</button></p></div>`;
   if(step==='pin'){
     const pics=pin.kind==='pictures', need=pics?3:4, n=pics?pin.val.length-(pin.val?1:0):pin.val.length;
     const title=pin.mode==='enter'?T('Enter your secret PIN'):pin.stage==='first'?(pics?T('Choose 3 secret pictures'):T('Choose a secret 4-number PIN')):T('Do it once more to check');
@@ -48,20 +48,20 @@ function view(){
       :`<div class="ppad">${[1,2,3,4,5,6,7,8,9].map(d=>`<button class="pkey" data-pk="${d}">${d}</button>`).join('')}<span></span><button class="pkey" data-pk="0">0</button><button class="pkey" data-pk="del" aria-label="delete">⌫</button></div>`;
     return `<h1>🔐 ${title}</h1><p class="muted">${help}</p>
       <div class="step"><div class="pslots">${slots}</div>${pad}
-      ${pics?`<p style="text-align:center"><button class="link" data-pk="del">${T('↺ Start again')}</button></p>`:''}
+      ${pics?`<p data-is="s59"><button class="link" data-pk="del">${T('↺ Start again')}</button></p>`:''}
       ${err?`<p class="err">${err}</p>`:''}
-      <p class="muted" style="font-size:.85rem;text-align:center">${T('Forgot it? Your teacher can reset it.')}</p>
-      <p style="text-align:center;margin-top:6px"><button class="link" id="backName">${T('← Not {0}?',esc(pinName))}</button></p></div>`;
+      <p class="muted" data-is="s88">${T('Forgot it? Your teacher can reset it.')}</p>
+      <p data-is="s89"><button class="link" id="backName">${T('← Not {0}?',esc(pinName))}</button></p></div>`;
   }
   const p=P.get();
   return `<div class="who"><div><h1>${T('Hi {0}! 👋',esc(p.name))}</h1><p class="muted">${T('{0} · code {1}. Pick a game.',p.label,esc(p.code))}</p></div>
     <button class="link" id="switch">${T('Not {0}? Switch player',esc(p.name))}</button></div>
     <div id="installBox"></div>
-    <div class="grid">${GAMES.map(g=>`<a class="game" href="${g.href}" style="--c:${g.c}"><div class="ic">${g.ic}</div><h2>${T(g.n)}${hasSave(g)?`<span class="cont">${T('▶ Continue')}</span>`:''}</h2><span class="tag">${g.tag}</span><span class="tag" style="margin-left:4px">${({easy:'🟢 ',medium:'🟡 ',hard:'🔴 '})[P.diff(g.id)]+T(({easy:'Easy',medium:'Medium',hard:'Hard'})[P.diff(g.id)])}</span><p>${T(g.d)}</p></a>`).join('')}</div>
+    <div class="grid">${GAMES.map(g=>`<a class="game" href="${g.href}" data-sv="--c:${g.c}"><div class="ic">${g.ic}</div><h2>${T(g.n)}${hasSave(g)?`<span class="cont">${T('▶ Continue')}</span>`:''}</h2><span class="tag">${g.tag}</span><span class="tag" data-is="s90">${({easy:'🟢 ',medium:'🟡 ',hard:'🔴 '})[P.diff(g.id)]+T(({easy:'Easy',medium:'Medium',hard:'Hard'})[P.diff(g.id)])}</span><p>${T(g.d)}</p></a>`).join('')}</div>
     <div class="explore"><span>${T('Explore and practise')}</span></div>
-    <div class="grid" style="margin-top:6px"><a class="game" href="map.html" style="--c:#FFC233"><div class="ic">🗺️</div><h2>${T('Quest map')}</h2><span class="tag">⭐ ${T('Collect all the stars')}</span><p>${T('See every game and playground, your stars and what your class is doing this term.')}</p></a>
-      <a class="game" href="playground.html" style="--c:#12A150"><div class="ic">🧪</div><h2>${T('What-if playgrounds')}</h2><span class="tag">${T('2 minutes each')}</span><p>${T('Guess, move the sliders and see what happens to interest, savings, data and fees.')}</p></a></div>
-    <p class="muted" style="text-align:center;font-size:.8rem;margin-top:18px">${T("Choko is for learning. It isn't financial advice, and all banks, prices and returns in the games are made up.")}</p>`;
+    <div class="grid" data-is="s44"><a class="game" href="map.html" data-is="s91"><div class="ic">🗺️</div><h2>${T('Quest map')}</h2><span class="tag">⭐ ${T('Collect all the stars')}</span><p>${T('See every game and playground, your stars and what your class is doing this term.')}</p></a>
+      <a class="game" href="playground.html" data-is="s92"><div class="ic">🧪</div><h2>${T('What-if playgrounds')}</h2><span class="tag">${T('2 minutes each')}</span><p>${T('Guess, move the sliders and see what happens to interest, savings, data and fees.')}</p></a></div>
+    <p class="muted" data-is="s93">${T("Choko is for learning. It isn't financial advice, and all banks, prices and returns in the games are made up.")}</p>`;
 }
 function render(){
   app.innerHTML=view();

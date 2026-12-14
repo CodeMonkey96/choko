@@ -50,7 +50,7 @@ const M={
 };
 
 /* ---------- little charts ---------- */
-function out(cells){ return `<div class="out">${cells.map(c=>`<div class="${c[2]||""}"><small>${esc(c[0])}</small><b>${c[1]}</b>${c[3]?`<div class="muted" style="font-size:.75rem">${esc(c[3])}</div>`:""}</div>`).join("")}</div>`; }
+function out(cells){ return `<div class="out">${cells.map(c=>`<div class="${c[2]||""}"><small>${esc(c[0])}</small><b>${c[1]}</b>${c[3]?`<div class="muted" data-is="s121">${esc(c[3])}</div>`:""}</div>`).join("")}</div>`; }
 function bars(rows,min){ const W=560,H=40*rows.length+10, mx=Math.max(...rows.map(r=>r[1]))||1;
   return `<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Cost comparison">${rows.map((r,i)=>{ const w=Math.max(4,(W-270)*r[1]/mx);
     return `<text x="0" y="${i*40+25}" font-size="15" font-weight="700" fill="#14213D">${esc(r[0])}</text><rect x="190" y="${i*40+8}" width="${w}" height="24" rx="6" fill="${r[1]===min?"#12A150":"#FFB4A3"}"/><text x="${196+w}" y="${i*40+25}" font-size="15" font-weight="800" fill="#14213D">${R(r[1])}</text>`; }).join("")}</svg>`; }
@@ -64,7 +64,7 @@ function line(xs,series,xl,mark){ const W=560,H=230,pl=58,pr=12,pt=12,pb=34; con
     <text x="${(pl+W)/2}" y="${H-2}" font-size="11" text-anchor="middle" fill="#5A6378">${esc(xl)}</text>
     ${mark!=null?`<line x1="${X(mark)}" x2="${X(mark)}" y1="${pt}" y2="${H-pb}" stroke="#FFC233" stroke-width="3" stroke-dasharray="4 4"/>`:""}
     ${series.map(s=>`<polyline fill="none" stroke="${s[2]}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" points="${s[1].map((v,i)=>X(i)+","+Y(v)).join(" ")}"/>`).join("")}
-  </svg><div class="muted" style="display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem">${series.map(s=>`<span><b style="color:${s[2]}">━</b> ${esc(s[0])}</span>`).join("")}</div>`; }
+  </svg><div class="muted" data-is="s122">${series.map(s=>`<span><b data-sv="color:${s[2]}">━</b> ${esc(s[0])}</span>`).join("")}</div>`; }
 function say(html){ return `<div class="say"><img src="${L.GUIDE_IMG}" alt=""><div><b>${L.GUIDE}:</b> <span>${html}</span></div></div>`; }
 
 /* ---------- pages ---------- */
@@ -74,18 +74,18 @@ function listView(){
   return `<section class="card"><span class="tag">What-if playgrounds</span><h1>Try it and see</h1>
     <p class="muted">Short experiments. Guess first, move the sliders, then sum up and collect a ⭐. Reset and try again as often as you like.</p></section>
     <div class="pgs">${ids.map(k=>{ const q=L.QUESTS[k]; return `<a class="pg" href="${q.href}"><span class="st">${ST.done.includes(k)?"⭐":"☆"}</span><div class="ic">${q.ic}</div><h2>${esc(q.n)}</h2><p class="muted">${esc(q.d)}</p></a>`; }).join("")}</div>
-    <p style="margin-top:14px"><a class="btn" href="map.html" style="text-decoration:none;display:inline-block">🗺️ Quest map</a></p>`;
+    <p data-is="s77"><a class="btn" href="map.html" data-is="s38">🗺️ Quest map</a></p>`;
 }
 function pgView(){
   const q=L.QUESTS[PID], m=M[id], c=m.calc(S);
   const stp=(n,k)=>`<span class="${step===k?"on":(["predict","try","sum"].indexOf(step)>["predict","try","sum"].indexOf(k)?"done":"")}">${n}</span>`;
   return `<section class="card"><a href="playground.html" class="muted">← All playgrounds</a>
-    <div style="display:flex;gap:10px;align-items:center;margin-top:6px"><div style="font-size:2.2rem">${q.ic}</div><div><h1 style="font-size:1.8rem;margin:0">${esc(q.n)}</h1><p class="muted">${esc(q.d)}</p></div></div>
-    <div class="steps" style="margin-top:12px">${stp("1 · Predict","predict")}${stp("2 · Try","try")}${stp("3 · Sum up","sum")}</div>
+    <div data-is="s123"><div data-is="s124">${q.ic}</div><div><h1 data-is="s125">${esc(q.n)}</h1><p class="muted">${esc(q.d)}</p></div></div>
+    <div class="steps" data-is="s6">${stp("1 · Predict","predict")}${stp("2 · Try","try")}${stp("3 · Sum up","sum")}</div>
     ${m.tog?`<div class="tog">${m.tog[1].map(([v,l])=>`<button data-tog="${v}" class="${S[m.tog[0]]===v?"on":""}">${esc(l)}</button>`).join("")}</div>`:""}
     ${m.ctl.map(([k,l,mn,mx,st,f])=>`<div class="ctl"><label for="c_${k}">${esc(l)} <b id="v_${k}">${f(S[k])}</b></label><input type="range" id="c_${k}" data-k="${k}" min="${mn}" max="${mx}" step="${st}" value="${S[k]}"></div>`).join("")}
     <div id="res">${m.view(S,c)}</div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn" id="reset">↺ Reset to the start</button><button class="btn primary" id="sum">I've explored. Sum up →</button></div></section>`;
+    <div data-is="s126"><button class="btn" id="reset">↺ Reset to the start</button><button class="btn primary" id="sum">I've explored. Sum up →</button></div></section>`;
 }
 function draw(){
   if(!id||!M[id]){ app.innerHTML=listView(); return; }

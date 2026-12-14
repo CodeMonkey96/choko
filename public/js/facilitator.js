@@ -79,12 +79,12 @@ function resultsView(){
   return `
     <section class="card"><h1>Results: all games</h1>
       <div class="filters"><input type="text" id="cls" placeholder="Class code e.g. GR10A" aria-label="Filter by class code" value="${esc(klass)}"><input type="text" id="q" placeholder="Search a name" aria-label="Search a name" value="${esc(q)}">
-      <button class="btn" id="refresh">↻ Refresh</button>${API&&ROLE==="sudo"?`<a class="btn" style="text-decoration:none" href="/api/runs.csv${sel!=="all"?"?game="+sel:""}">⬇ Download CSV${cur?" ("+esc(cur.n)+")":" (all games)"}</a>`:""}</div>
+      <button class="btn" id="refresh">↻ Refresh</button>${API&&ROLE==="sudo"?`<a class="btn" data-is="s32" href="/api/runs.csv${sel!=="all"?"?game="+sel:""}">⬇ Download CSV${cur?" ("+esc(cur.n)+")":" (all games)"}</a>`:""}</div>
       ${err?`<p class="err">${esc(err)}</p>`:""}
     </section>
-    <div class="kpis" style="margin-bottom:14px">
-      <div class="kpi ${sel==="all"?"on":""}" data-g="all" style="--c:var(--ink)"><div class="l">All games</div><div class="v">${all.length}</div><div class="l">results</div></div>
-      ${games.map(x=>`<div class="kpi ${sel===x.g.id?"on":""}" data-g="${x.g.id}" style="--c:${x.g.c}"><div class="l">${x.g.ic} ${x.g.n}</div><div class="v">${x.n}</div>
+    <div class="kpis" data-is="s46">
+      <div class="kpi ${sel==="all"?"on":""}" data-g="all" data-is="s47"><div class="l">All games</div><div class="v">${all.length}</div><div class="l">results</div></div>
+      ${games.map(x=>`<div class="kpi ${sel===x.g.id?"on":""}" data-g="${x.g.id}" data-sv="--c:${x.g.c}"><div class="l">${x.g.ic} ${x.g.n}</div><div class="v">${x.n}</div>
         <div class="l">${x.n?`Avg score ${x.score??"–"} · ❤️ ${x.health??"–"}${x.shark?` · 🦈 ${x.shark}%`:""}`:"No results yet"}</div></div>`).join("")}
     </div>
     <section class="card"><h2>${cur?cur.ic+" "+cur.n:"Latest results"}</h2>
@@ -95,7 +95,7 @@ function resultsView(){
 
 const DL={easy:"🟢 Easy",medium:"🟡 Medium",hard:"🔴 Hard"};
 const QUIZ_GAMES=["budget-month","budget-year","scam-spotter"];
-function bars(items,max,fmt){ max=Math.max(1,max); return `<div class="hb">${items.map(x=>`<div class="hbr"><span class="hbl">${x.l}</span><span class="hbt">${(x.v||[]).map((v,k)=>`<i style="width:${v/max*100}%;background:${x.c[k]}" title="${v}"></i>`).join("")}</span><span class="hbv">${fmt?fmt(x):x.v.join(" / ")}</span></div>`).join("")}</div>`; }
+function bars(items,max,fmt){ max=Math.max(1,max); return `<div class="hb">${items.map(x=>`<div class="hbr"><span class="hbl">${x.l}</span><span class="hbt">${(x.v||[]).map((v,k)=>`<i data-sv="width:${v/max*100}%;background:${x.c[k]}" title="${v}"></i>`).join("")}</span><span class="hbv">${fmt?fmt(x):x.v.join(" / ")}</span></div>`).join("")}</div>`; }
 function dashboardView(){
   const inG=c=>!klass||c===klass;
   const runs=RUNS.filter(r=>inG((r.class_code||"").toUpperCase()));
@@ -127,25 +127,25 @@ function dashboardView(){
   const recent=(SUM?SUM.recent:[]).filter(a=>inG(a.group_code)).slice(0,12);
   const VERB={join:"joined",open:"opened",exit:"saved & left",resume:"continued",finish:"finished",restart:"restarted",leave:"switched player"};
   return `<div class="chips"><button class="chip ${!klass?"on":""}" data-k="">All groups</button>${GROUPS.map(g=>`<button class="chip ${klass===g.code?"on":""}" data-k="${esc(g.code)}">${esc(g.code)} · ${esc(g.name||g.label)}</button>`).join("")}</div>
-    <div class="kpis" style="margin:12px 0 14px">${kp.map(k=>`<div class="kpi" style="cursor:default"><div class="l">${k[0]}</div><div class="v">${k[1]}</div></div>`).join("")}</div>
+    <div class="kpis" data-is="s48">${kp.map(k=>`<div class="kpi" data-is="s49"><div class="l">${k[0]}</div><div class="v">${k[1]}</div></div>`).join("")}</div>
     <div class="dgrid">
       <section class="card"><h2>🧠 What they learnt</h2><p class="muted">Average warm-up vs final quiz score (out of 5).</p>
         ${qr.length?bars(learn,5,x=>x.n?`${x.v[0]} → <b>${x.v[1]}</b>`:"no data"):'<p class="muted">Shows once learners finish Budget, The Year or Scam Spotter.</p>'}
-        <p class="legend"><i style="background:#C9D3E6"></i>Warm-up <i style="background:#12A150"></i>Final</p></section>
+        <p class="legend"><i data-is="s50"></i>Warm-up <i data-is="s51"></i>Final</p></section>
       <section class="card"><h2>🎮 Games played</h2><p class="muted">Times opened vs finished.</p>
         ${bars(play,Math.max(...play.map(x=>Math.max(...x.v))),x=>`${x.v[0]} / <b>${x.v[1]}</b>`)}
-        <p class="legend"><i style="background:#C9D3E6"></i>Opened <i style="background:#14213D"></i>Finished</p></section>
+        <p class="legend"><i data-is="s50"></i>Opened <i data-is="s52"></i>Finished</p></section>
       <section class="card"><h2>❤️ Financial health</h2><p class="muted">Health at the end of each finished game.</p>
-        ${hs.length?`<div class="stack">${[["#E5484D","In trouble (under 40)"],["#FFC233","Shaky (40–69)"],["#12A150","Strong (70+)"]].map((c,k)=>band[k]?`<i style="flex:${band[k]};background:${c[0]}" title="${c[1]}: ${band[k]}"></i>`:"").join("")}</div>
-        <p class="legend"><i style="background:#E5484D"></i>Under 40: ${band[0]} <i style="background:#FFC233"></i>40–69: ${band[1]} <i style="background:#12A150"></i>70+: ${band[2]}</p>`:'<p class="muted">No finished games yet.</p>'}</section>
+        ${hs.length?`<div class="stack">${[["#E5484D","In trouble (under 40)"],["#FFC233","Shaky (40–69)"],["#12A150","Strong (70+)"]].map((c,k)=>band[k]?`<i data-sv="flex:${band[k]};background:${c[0]}" title="${c[1]}: ${band[k]}"></i>`:"").join("")}</div>
+        <p class="legend"><i data-is="s53"></i>Under 40: ${band[0]} <i data-is="s54"></i>40–69: ${band[1]} <i data-is="s51"></i>70+: ${band[2]}</p>`:'<p class="muted">No finished games yet.</p>'}</section>
       <section class="card"><h2>🚩 Needs attention</h2>
         ${flags.length?`<ul class="flags">${flags.slice(0,10).map(f=>`<li><b>${esc(f[0])}</b> <span class="muted">${esc(f[1])}</span><br>${f[2]}</li>`).join("")}</ul>${flags.length>10?`<p class="muted">+${flags.length-10} more</p>`:""}`:'<p class="muted">Nobody flagged right now. 👍</p>'}</section>
     </div>
-    <section class="card"><h2>🏆 Learner progress</h2><p class="muted">Levels and badges come from every game a learner finishes. Print a certificate to hand out.</p>${pinMsg?`<p class="ok">${esc(pinMsg)}</p>`:""}<p class="muted" style="font-size:.85rem">🔐 Each learner has a secret PIN (Grade 4–7: three pictures) so nobody can play as someone else. If a learner forgets it or it gets locked after 5 wrong tries, press Reset.</p>
+    <section class="card"><h2>🏆 Learner progress</h2><p class="muted">Levels and badges come from every game a learner finishes. Print a certificate to hand out.</p>${pinMsg?`<p class="ok">${esc(pinMsg)}</p>`:""}<p class="muted" data-is="s55">🔐 Each learner has a secret PIN (Grade 4–7: three pictures) so nobody can play as someone else. If a learner forgets it or it gets locked after 5 wrong tries, press Reset.</p>
       ${players.length?`<div class="tw"><table><tr><th>Learner</th><th>Class</th><th>Grade</th><th>Age</th><th>Level</th><th>XP</th><th>Badges</th><th>Finished</th><th>Last seen</th><th>PIN</th><th></th></tr>
       ${players.slice().sort((a,b)=>(b.xp||0)-(a.xp||0)).map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.group_code)}</td><td>${p.grade||"–"}</td><td>${p.age_years||"–"}</td><td>${p.level||1} · ${esc(p.levelName||"")}</td><td>${p.xp||0}</td><td>🏅 ${p.badges||0}</td><td>${p.finishes}</td><td class="muted">${when({created_at:p.last_seen,data:{}})}</td>
-        <td>${p.locked?'<span class="bad">🔒 Locked</span> ':p.has_pin?'✅ ':'<span class="muted">Not set</span> '}${p.has_pin||p.locked?`<button class="btn ghost" style="padding:4px 8px" data-pinreset="${esc(p.id)}" data-pinname="${esc(p.name)}">Reset</button>`:""}</td>
-        <td>${p.finishes?`<a class="btn" style="text-decoration:none;padding:6px 10px" target="_blank" href="certificate.html?p=${encodeURIComponent(p.id)}">🎓 Certificate</a>`:""}</td></tr>`).join("")}</table></div>`:'<p class="muted">No learners yet.</p>'}</section>
+        <td>${p.locked?'<span class="bad">🔒 Locked</span> ':p.has_pin?'✅ ':'<span class="muted">Not set</span> '}${p.has_pin||p.locked?`<button class="btn ghost" data-is="s56" data-pinreset="${esc(p.id)}" data-pinname="${esc(p.name)}">Reset</button>`:""}</td>
+        <td>${p.finishes?`<a class="btn" data-is="s57" target="_blank" href="certificate.html?p=${encodeURIComponent(p.id)}">🎓 Certificate</a>`:""}</td></tr>`).join("")}</table></div>`:'<p class="muted">No learners yet.</p>'}</section>
     <section class="card"><h2>⏱️ Recent activity</h2>${recent.length?`<ul class="feed">${recent.map(a=>`<li><b>${esc(a.name)}</b> ${VERB[a.type]||a.type} ${a.game?((GAMES.find(g=>g.id===a.game)||{}).n||a.game):""} <span class="muted">· ${esc(a.group_code)} · ${when({created_at:a.at,data:{}})}</span></li>`).join("")}</ul>`:'<p class="muted">No activity yet.</p>'}</section>`;
 }
 function courseSel(gr){
@@ -191,7 +191,7 @@ function printCode(code){
   const w=window.open("","_blank"); if(!w) return;
   const joinUrl=`${location.origin}/?code=${encodeURIComponent(code)}`;
   let qr=""; try{ qr=window.ChokoQR?window.ChokoQR.toSVG(joinUrl,{moduleSize:6}):""; }catch(e){}
-  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Choko code ${esc(code)}</title><style>body{font-family:Nunito,Arial,sans-serif;text-align:center;color:#14213D;padding:40px}img{height:60px}.c{font-size:96px;font-weight:900;letter-spacing:.12em;margin:20px 0;border:6px dashed #12A150;border-radius:24px;padding:20px}.s{font-size:22px}.qr{margin:10px auto}.qr svg{display:block;margin:0 auto}@media print{button{display:none}}</style></head><body>
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Choko code ${esc(code)}</title><link rel="stylesheet" href="${location.origin}/css/print-code.css"></head><body>
     <img src="${location.origin}/brand/logo.svg" alt="Choko"><h1>${esc(g.name||g.label)}</h1>
     ${qr?`<div class="qr">${qr}</div><p class="s">Scan with a phone camera, or:</p>`:""}
     <p class="s">1. Open <b>${esc(location.host)}</b><br>2. Type this code, then your first name</p><div class="c">${esc(code)}</div><p class="s">${esc(g.label)}${g.school?" · "+esc(g.school):""}</p><button id="pr">Print</button></body></html>`);
@@ -202,10 +202,10 @@ function dashView(){
   return `${API?`<div class="banner on">🟢 Connected to the Choko server · signed in as <b>${esc(ME)}</b></div>`
                :`<div class="banner off">📴 Offline demo: results saved in this browser only.</div>`}
     <div class="tabs">${[["dash","📊 Dashboard"],["results","📋 Results"],["codes","🔑 My classes"]].map(x=>`<button class="tab ${tab===x[0]?"on":""}" data-tab="${x[0]}">${x[1]}</button>`).join("")}
-      <a class="tab" href="report.html" target="_blank" style="text-decoration:none">📄 Pilot report</a><a class="tab" href="lessons.html" target="_blank" style="text-decoration:none">📚 Lesson packs</a>
-      <button class="btn" id="refresh" style="margin-left:auto">↻ Refresh</button></div>
+      <a class="tab" href="report.html" target="_blank" data-is="s32">📄 Pilot report</a><a class="tab" href="lessons.html" target="_blank" data-is="s32">📚 Lesson packs</a>
+      <button class="btn" id="refresh" data-is="s58">↻ Refresh</button></div>
     ${tab==="dash"?dashboardView():tab==="codes"?codesView():resultsView()}
-    <p style="text-align:center">${API&&ME2FA===false?`<button class="btn ghost" id="tfa">🔐 Turn on two-factor login</button> `:API&&ME2FA?`<span class="muted">🔐 Two-factor is on</span> `:""}<button class="btn ghost" id="logout">Log out</button></p>`;
+    <p data-is="s59">${API&&ME2FA===false?`<button class="btn ghost" id="tfa">🔐 Turn on two-factor login</button> `:API&&ME2FA?`<span class="muted">🔐 Two-factor is on</span> `:""}<button class="btn ghost" id="logout">Log out</button></p>`;
 }
 function render(){
   app.innerHTML=AUTH?dashView():loginView();
@@ -246,7 +246,7 @@ function render(){
   app.querySelectorAll("[data-tpl]").forEach(b=>b.onclick=()=>{ newTpl=b.dataset.tpl; saved=""; render(); const n=$("cname"); if(n) n.focus(); });
   if($("create")) $("create").onclick=async()=>{
     try{ const r=await api("/api/groups",{method:"POST",body:JSON.stringify({template:newTpl,name:$("cname").value,school:$("cschool").value})});
-      newTpl=""; await load(); saved=`Class created. Give your learners the code <b style="letter-spacing:.08em">${r.code}</b>.`; }
+      newTpl=""; await load(); saved=`Class created. Give your learners the code <b data-is="s60">${r.code}</b>.`; }
     catch(e){ err="Couldn't create the class: "+e.message; }
     render(); };
   app.querySelectorAll("[data-print]").forEach(b=>b.onclick=()=>printCode(b.dataset.print));
